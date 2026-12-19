@@ -2,146 +2,155 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Credem - Secure Group Messenger</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:#0b0f14;color:#fff}
+body{font-family:Arial,sans-serif;background:#0b0f14;color:#fff;margin:0}
 .wrap{max-width:520px;margin:auto;padding:24px}
 .logo{font-size:42px;font-weight:bold}.logo span{color:#22c55e}
-.sub,.small{color:#9ca3af;line-height:1.5}.small{font-size:13px}
-.card{background:#151c24;border:1px solid #26313d;border-radius:18px;padding:20px;margin-top:20px}
-button{width:100%;padding:15px;border:0;border-radius:12px;background:#22c55e;color:#04120a;font-size:16px;font-weight:bold;margin-top:12px}
-button.dark{background:#26313d;color:#fff}
-input,textarea,select{width:100%;box-sizing:border-box;padding:14px;margin-top:10px;border-radius:12px;border:1px solid #26313d;background:#0b0f14;color:#fff;font-size:16px}
-.id{font-size:34px;font-weight:bold;color:#22c55e}
-.words{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
-.words div{background:#0b0f14;padding:10px;border-radius:9px;text-align:center}
-.locked{border:1px dashed #22c55e;border-radius:14px;padding:16px;margin-top:14px}
+.sub{color:#9ca3af;line-height:1.5}
+.card{background:#151c24;border:1px solid #26313d;border-radius:16px;padding:20px;margin-top:18px}
 .hidden{display:none}
+input,textarea{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #334155;background:#0b0f14;color:#fff;box-sizing:border-box}
+button{width:100%;padding:15px;border:0;border-radius:10px;background:#22c55e;color:#04120a;font-weight:bold;margin-top:10px}
+button.dark{background:#26313d;color:#fff}
+.words{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.word{border:1px dashed #22c55e;border-radius:8px;padding:10px;text-align:center}
+.locked{border:1px solid #26313d;border-radius:12px;padding:14px;margin:10px 0;background:#0b0f14}
+.small{color:#9ca3af;font-size:13px}
+.id{font-size:28px;color:#22c55e;font-weight:bold}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="logo">Cred<span>em</span></div>
-<p class="sub">Only the intended receiver can open a locked message. Receiver hidden. No name. No phone number.</p>
-
+<div class="logo">Cre<span>dem</span></div>
+<p class="sub">Secure group messenger where only the intended receiver can open a Locked message. Receiver hidden, no name, no phone number.</p>
 <div id="step1" class="card">
 <h2>Create your identity</h2>
-<p class="small">Your Public ID is your address. Your 12 words are your Personal Key. Never share them.</p>
 <button onclick="createIdentity()">Create Identity</button>
 <div id="result"></div>
+<hr>
+<h3>Restore identity</h3>
+<input id="restoreId" placeholder="Your Public ID, example 001">
+<textarea id="restoreWords" rows="3" placeholder="Type your 12 words in order"></textarea>
+<button class="dark" onclick="restoreIdentity()">Restore</button>
 </div>
-
 <div id="step2" class="card hidden">
 <h2>Confirm your words</h2>
-<p class="small" id="question"></p>
+<p id="question"></p>
 <input id="answer" placeholder="Type the word here">
 <button onclick="confirmWord()">Confirm</button>
-<p class="small" id="confirmMsg"></p>
 </div>
-
-<div id="app" class="hidden">
-<div class="card">
+<div id="app" class="card hidden">
 <p class="small">You are</p>
-<div class="id" id="myId"></div>
+<div id="myId" class="id"></div>
 <button class="dark" onclick="logout()">Remove identity from this phone</button>
-</div>
-
-<div class="card">
-<h2>Send locked message</h2>
-<label class="small">Secret receiver</label>
-<select id="receiver">
-<option value="ME">Myself (test opening it)</option>
-<option value="#001">#001</option>
-<option value="#014">#014</option>
-<option value="#027">#027</option>
-</select>
+<h2>Send Locked message</h2>
+<input id="receiver" placeholder="Receiver ID, example 001, or ME">
 <textarea id="message" rows="4" placeholder="Write your secret message"></textarea>
-<button onclick="sendMessage()">Lock and Send to Group</button>
-</div>
-
-<div class="card">
+<button onclick="sendMessage()">Lock and Send</button>
 <h2>Group</h2>
-<div id="messages"></div>
+<div id="messages">Loading...</div>
 </div>
-</div>
-
 <p class="small">Juan Phistino Concepts</p>
 </div>
-
 <script>
-const list=["river","stone","market","eagle","forest","silver","bridge","ocean","tiger","window","garden","thunder","mirror","candle","harbor","velvet","falcon","meadow","crystal","shadow","planet","breeze","golden","island"];
+const SUPABASE_URL="https://dsuvbhofmgeumiyhycgb.supabase.co";
+const SUPABASE_KEY="sb_publishable_tQ7FDEvN-hlCRchgyIfVfA_E4aZpqVk";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const list=["river","stone","market","eagle","forest","ocean","silver","garden","window","bridge","candle","harbor","mountain","yellow","winter","summer","planet","mirror","velvet","copper","island","thunder","meadow","crystal","falcon","bamboo","sunset","marble","orbit","pencil"];
 let identity=JSON.parse(localStorage.getItem("credemIdentity")||"null");
-let messages=JSON.parse(localStorage.getItem("credemMessages")||"[]");
-let confirmIndex=0;
-
+let pending=null,confirmIndex=0,messages=[];
+async function hashWords(words){
+ const data=new TextEncoder().encode(words.join(" ").toLowerCase().trim());
+ const buf=await crypto.subtle.digest("SHA-256",data);
+ return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+function esc(s){return String(s||"").replace(/[&<>"']/g,"")}
 function createIdentity(){
-  const id="#"+String(Math.floor(Math.random()*900)+100);
-  let words=[];
-  while(words.length<12){
-    const w=list[Math.floor(Math.random()*list.length)];
-    if(!words.includes(w)) words.push(w);
-  }
-  identity={id,words};
-  document.getElementById("result").innerHTML=
-  `<p class="small">Your Public ID</p><div class="id">${id}</div>
-   <p class="small">Write these 12 words down in order.</p>
-   <div class="words">${words.map((w,i)=>`<div>${i+1}. ${w}</div>`).join("")}</div>
-   <button onclick="startConfirm()">I have written my 12 words</button>`;
+ const id=String(Math.floor(Math.random()*900)+100);
+ const words=[];
+ while(words.length<12){
+  const w=list[Math.floor(Math.random()*list.length)];
+  if(!words.includes(w))words.push(w);
+ }
+ pending={id,words};
+ let html="<p>Your Public ID is</p><div class='id'>#"+id+"</div>";
+ html+="<p class='small'>Write these 12 words down in order.</p><div class='words'>";
+ words.forEach((w,i)=>{html+="<div class='word'>"+(i+1)+". "+w+"</div>"});
+ html+="</div><button onclick='startConfirm()'>I have written them down</button>";
+ document.getElementById("result").innerHTML=html;
 }
 function startConfirm(){
-  document.getElementById("step1").classList.add("hidden");
-  document.getElementById("step2").classList.remove("hidden");
-  confirmIndex=Math.floor(Math.random()*12);
-  document.getElementById("question").textContent="What is word number "+(confirmIndex+1)+"?";
+ confirmIndex=Math.floor(Math.random()*12);
+ document.getElementById("step1").classList.add("hidden");
+ document.getElementById("step2").classList.remove("hidden");
+ document.getElementById("question").textContent="Type word number "+(confirmIndex+1);
 }
-function confirmWord(){
-  const ans=document.getElementById("answer").value.trim().toLowerCase();
-  if(ans!==identity.words[confirmIndex]){
-    document.getElementById("confirmMsg").textContent="Wrong word. Check your written list and try again.";
-    return;
-  }
-  localStorage.setItem("credemIdentity",JSON.stringify(identity));
-  showApp();
+async function confirmWord(){
+ const ans=document.getElementById("answer").value.trim().toLowerCase();
+ if(ans!==pending.words[confirmIndex]){alert("Wrong word. Try again.");return}
+ const word_hash=await hashWords(pending.words);
+ const res=await db.from("identities").insert({public_id:pending.id,word_hash:word_hash});
+ if(res.error){alert("Supabase error: "+res.error.message);return}
+ identity=pending;
+ localStorage.setItem("credemIdentity",JSON.stringify(identity));
+ showApp();
+}
+  async function restoreIdentity(){
+ const id=document.getElementById("restoreId").value.trim().replace("#","");
+ const words=document.getElementById("restoreWords").value.trim().toLowerCase().split(/\s+/);
+ if(words.length!==12){alert("Type all 12 words.");return}
+ const res=await db.from("identities").select("*").eq("public_id",id).single();
+ if(res.error||!res.data){alert("Identity not found.");return}
+ if(res.data.word_hash!==await hashWords(words)){alert("Words do not match.");return}
+ identity={id:id,words:words};
+ localStorage.setItem("credemIdentity",JSON.stringify(identity));
+ showApp();
 }
 function showApp(){
-  document.getElementById("step1").classList.add("hidden");
-  document.getElementById("step2").classList.add("hidden");
-  document.getElementById("app").classList.remove("hidden");
-  document.getElementById("myId").textContent=identity.id;
-  renderMessages();
+ document.getElementById("step1").classList.add("hidden");
+ document.getElementById("step2").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("myId").textContent="#"+identity.id;
+ loadMessages();
+ db.channel("credem").on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},loadMessages).subscribe();
 }
-function sendMessage(){
-  const text=document.getElementById("message").value.trim();
-  if(!text){alert("Write a message first");return;}
-  let receiver=document.getElementById("receiver").value;
-  if(receiver==="ME") receiver=identity.id;
-  messages.unshift({from:identity.id,receiver,text,opened:false});
-  localStorage.setItem("credemMessages",JSON.stringify(messages));
-  document.getElementById("message").value="";
-  renderMessages();
+async function loadMessages(){
+ const res=await db.from("messages").select("*").order("created_at",{ascending:true});
+ if(res.error){document.getElementById("messages").textContent="Error: "+res.error.message;return}
+ messages=res.data||[];
+ renderMessages();
+}
+async function sendMessage(){
+ const text=document.getElementById("message").value.trim();
+ let receiver=document.getElementById("receiver").value.trim().replace("#","");
+ if(!text||!receiver){alert("Write a message and receiver ID.");return}
+ if(receiver.toUpperCase()==="ME")receiver=identity.id;
+ const res=await db.from("messages").insert({sender_id:identity.id,receiver_ids:[receiver],body:text,is_individual:true});
+ if(res.error){alert("Send failed: "+res.error.message);return}
+ document.getElementById("message").value="";
+ loadMessages();
 }
 function openMessage(i){
-  if(messages[i].receiver!==identity.id){alert("This locked file is not for you.");return;}
-  messages[i].opened=true;
-  localStorage.setItem("credemMessages",JSON.stringify(messages));
-  renderMessages();
+ const m=messages[i];
+ if(!(m.receiver_ids||[]).includes(identity.id)){alert("This Locked file is not for you.");return}
+ const ans=prompt("Type word number "+(confirmIndex+1)+" from your list:");
+ if(!ans||ans.trim().toLowerCase()!==identity.words[confirmIndex]){alert("Wrong word.");return}
+ alert(m.body);
 }
 function renderMessages(){
-  const box=document.getElementById("messages");
-  if(!messages.length){box.innerHTML='<p class="small">No messages yet. Send the first locked message.</p>';return;}
-  box.innerHTML=messages.map((m,i)=>`
-    <div class="locked">🔒 From ${m.from}<br><b>${m.opened?m.text:"Locked File"}</b>
-    <br><span class="small">${m.opened?"Opened by receiver":"Receiver hidden"}</span>
-    ${m.opened?"":`<button onclick="openMessage(${i})">Try to Open</button>`}
-    </div>`).join("");
+ const box=document.getElementById("messages");
+ if(!messages.length){box.innerHTML="<p class='small'>No messages yet.</p>";return}
+ box.innerHTML=messages.map((m,i)=>"<div class='locked'><b>Locked File</b><br><span class='small'>From #"+esc(m.sender_id)+" - Receiver hidden</span><br><button onclick='openMessage("+i+")'>Try to Open</button></div>").join("");
 }
 function logout(){
-  if(confirm("Remove identity from this phone? You will need your 12 words to return later.")){
-    localStorage.removeItem("credemIdentity");location.reload();
-  }
+ if(confirm("Remove identity from this phone?")){
+  localStorage.removeItem("credemIdentity");location.reload();
+ }
 }
-if(identity) showApp();
+if(identity)showApp();
 </script>
 </body>
 </html>
