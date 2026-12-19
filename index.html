@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credem - Secure Group Messenger</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#0b0f14;color:#fff}
+.wrap{max-width:520px;margin:auto;padding:24px}
+.logo{font-size:42px;font-weight:bold}
+.logo span{color:#22c55e}
+.sub{color:#9ca3af;line-height:1.5}
+.card{background:#151c24;border:1px solid #26313d;border-radius:18px;padding:20px;margin-top:20px}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:#22c55e;color:#04120a;font-size:16px;font-weight:bold}
+.id{font-size:34px;font-weight:bold;color:#22c55e}
+.words{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.words div{background:#0b0f14;padding:10px;border-radius:9px;text-align:center}
+.locked{border:1px dashed #22c55e;border-radius:14px;padding:16px;margin-top:14px;color:#d1d5db}
+.small{font-size:13px;color:#9ca3af}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="logo">Cred<span>em</span></div>
+<p class="sub">Secure group messenger where only the intended receiver can open a locked message. Receiver hidden. No name. No phone number.</p>
+
+<div class="card">
+<h2>Create your identity</h2>
+<p class="small">Your Public ID is your address. Your 12 words are your Personal Key. Never share them.</p>
+<button onclick="createIdentity()">Create Identity</button>
+<div id="result"></div>
+</div>
+
+<div class="card">
+<h2>Group</h2>
+<div class="locked">🔒 From #001<br><b>Locked File</b><br><span class="small">Only the intended receiver can open this.</span></div>
+<div class="locked">🔒 From #014<br><b>Locked File</b><br><span class="small">Receiver hidden</span></div>
+</div>
+
+<p class="small">Juan Phistino Concepts</p>
+</div>
+
+<script>
+const list=["river","stone","market","eagle","forest","silver","bridge","ocean","tiger","window","garden","thunder","mirror","candle","harbor","velvet","falcon","meadow","crystal","shadow","planet","breeze","golden","island"];
+function createIdentity(){
+  const id="#"+String(Math.floor(Math.random()*900)+100);
+  let words=[];
+  for(let i=0;i<12;i++){words.push(list[Math.floor(Math.random()*list.length)])}
+  document.getElementById("result").innerHTML=
+  `<p class="small">Your Public ID</p><div class="id">${id}</div>
+   <p class="small">Write these 12 words down. This is your Personal Key.</p>
+   <div class="words">${words.map((w,i)=>`<div>${i+1}. ${w}</div>`).join("")}</div>`;
+}
+</script>
+</body>
+</html>
