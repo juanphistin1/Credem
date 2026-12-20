@@ -20,6 +20,8 @@ button.dark{background:#26313d;color:#fff}
 .locked{border:1px solid #26313d;border-radius:12px;padding:14px;margin:10px 0;background:#0b0f14}
 .small{color:#9ca3af;font-size:13px}
 .id{font-size:28px;color:#22c55e;font-weight:bold}
+img.attach{max-width:100%;border-radius:10px;margin-top:10px}
+a{color:#22c55e}
 </style>
 </head>
 <body>
@@ -49,6 +51,8 @@ button.dark{background:#26313d;color:#fff}
 <h2>Send Locked message</h2>
 <input id="receiver" placeholder="Receiver ID, example 001, or ME">
 <textarea id="message" rows="4" placeholder="Write your secret message"></textarea>
+<label class="small">📎 Add picture or file (optional)</label>
+<input id="file" type="file">
 <button onclick="sendMessage()">Lock and Send</button>
 <h2>Group</h2>
 <div id="messages">Loading...</div>
@@ -98,7 +102,7 @@ async function confirmWord(){
  localStorage.setItem("credemIdentity",JSON.stringify(identity));
  showApp();
 }
-  async function restoreIdentity(){
+async function restoreIdentity(){
  const id=document.getElementById("restoreId").value.trim().replace("#","");
  const words=document.getElementById("restoreWords").value.trim().toLowerCase().split(/\s+/);
  if(words.length!==12){alert("Type all 12 words.");return}
@@ -126,11 +130,22 @@ async function loadMessages(){
 async function sendMessage(){
  const text=document.getElementById("message").value.trim();
  let receiver=document.getElementById("receiver").value.trim().replace("#","");
- if(!text||!receiver){alert("Write a message and receiver ID.");return}
+ const file=document.getElementById("file").files[0];
+ if((!text&&!file)||!receiver){alert("Write a message or add a file, and receiver ID.");return}
  if(receiver.toUpperCase()==="ME")receiver=identity.id;
- const res=await db.from("messages").insert({sender_id:identity.id,receiver_ids:[receiver],body:text,is_individual:true});
+ let attachment_url=null,attachment_type=null,attachment_name=null;
+ if(file){
+  const path=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const up=await db.storage.from("credem-files").upload(path,file);
+  if(up.error){alert("Upload failed: "+up.error.message);return}
+  attachment_url=db.storage.from("credem-files").getPublicUrl(path).data.publicUrl;
+  attachment_type=file.type;
+  attachment_name=file.name;
+ }
+ const res=await db.from("messages").insert({sender_id:identity.id,receiver_ids:[receiver],body:text,is_individual:true,attachment_url:attachment_url,attachment_type:attachment_type,attachment_name:attachment_name});
  if(res.error){alert("Send failed: "+res.error.message);return}
  document.getElementById("message").value="";
+ document.getElementById("file").value="";
  loadMessages();
 }
 function openMessage(i){
@@ -138,12 +153,17 @@ function openMessage(i){
  if(!(m.receiver_ids||[]).includes(identity.id)){alert("This Locked file is not for you.");return}
  const ans=prompt("Type word number "+(confirmIndex+1)+" from your list:");
  if(!ans||ans.trim().toLowerCase()!==identity.words[confirmIndex]){alert("Wrong word.");return}
- alert(m.body);
+ let html="<p>"+esc(m.body)+"</p>";
+ if(m.attachment_url){
+  if((m.attachment_type||"").startsWith("image/"))html+="<img class='attach' src='"+esc(m.attachment_url)+"'>";
+  html+="<p><a href='"+esc(m.attachment_url)+"' target='_blank'>Open file: "+esc(m.attachment_name||"file")+"</a></p>";
+ }
+ document.getElementById("open-"+i).innerHTML=html;
 }
 function renderMessages(){
  const box=document.getElementById("messages");
  if(!messages.length){box.innerHTML="<p class='small'>No messages yet.</p>";return}
- box.innerHTML=messages.map((m,i)=>"<div class='locked'><b>Locked File</b><br><span class='small'>From #"+esc(m.sender_id)+" - Receiver hidden</span><br><button onclick='openMessage("+i+")'>Try to Open</button></div>").join("");
+ box.innerHTML=messages.map((m,i)=>"<div class='locked'><b>Locked File</b><br><span class='small'>From #"+esc(m.sender_id)+" - Receiver hidden</span><br><button onclick='openMessage("+i+")'>Try to Open</button><div id='open-"+i+"'></div></div>").join("");
 }
 function logout(){
  if(confirm("Remove identity from this phone?")){
