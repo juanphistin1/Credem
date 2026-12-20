@@ -538,5 +538,39 @@ if (identity) showApp();
   document.addEventListener('click',e=>{ if(e.target.id==='memRefresh') loadMem(); });
 })();
 </script>
+  <script>
+// Credem Groups List + Join
+(function(){
+  const box=document.createElement('div');
+  box.style.cssText='margin:16px 0;padding:14px;border:1px solid #ddd;border-radius:12px;';
+  box.innerHTML='<h3>Groups</h3><div id="grpList">Loading...</div><button id="grpRefresh" style="width:100%;padding:12px;margin-top:8px;">Refresh Groups</button>';
+  setTimeout(()=>{ (document.querySelector('main')||document.body).appendChild(box); loadGrp(); },1100);
+
+  async function loadGrp(){
+    const list=document.getElementById('grpList'); if(!list) return;
+    const myId=Number(identity.id);
+    const {data:groups}=await db.from('credem_groups').select('*').order('id');
+    if(!groups||!groups.length){ list.innerHTML='No groups yet'; return; }
+    list.innerHTML='';
+    for(const g of groups){
+      const {data:m}=await db.from('credem_group_members').select('*').eq('group_id',g.id).eq('user_id',myId).maybeSingle();
+      const d=document.createElement('div');
+      d.innerHTML='<p><b>'+g.name+'</b> - Admin #'+g.admin_id+(m?' - You: '+m.status:'')+'</p>';
+      if(!m){
+        const b=document.createElement('button'); b.textContent='Request to Join '+g.name;
+        b.style.cssText='width:100%;padding:12px;background:#25D366;color:#fff;border:0;border-radius:10px;';
+        b.onclick=async()=>{
+          const {error}=await db.from('credem_group_members').insert({group_id:g.id,user_id:myId,role:'member',status:'pending'});
+          if(error){ alert(error.message); return; }
+          alert('Request sent to admin #'+g.admin_id); loadGrp();
+        };
+        d.appendChild(b);
+      }
+      list.appendChild(d);
+    }
+  }
+  document.addEventListener('click',e=>{ if(e.target.id==='grpRefresh') loadGrp(); });
+})();
+</script>
 </body>
 </html>
