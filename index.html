@@ -668,5 +668,42 @@ if (identity) showApp();
   document.addEventListener('change',e=>{ if(e.target.id==='chatGrp') loadMsgs(); });
 })();
   </script>
+  <script>
+// Credem Private Chat by ID
+(function(){
+  const box=document.createElement('div');
+  box.style.cssText='margin:16px 0;padding:14px;border:1px solid #ddd;border-radius:12px;';
+  box.innerHTML='<h3>Private Chat</h3><input id="dmId" type="number" placeholder="User ID, example 853" style="width:100%;padding:12px;box-sizing:border-box;"><button id="dmLoad" style="width:100%;padding:12px;margin-top:8px;">Open Private Chat</button><div id="dmMsgs" style="margin:10px 0;"></div><input id="dmText" placeholder="Private message" style="width:100%;padding:12px;box-sizing:border-box;"><button id="dmSend" style="width:100%;padding:12px;margin-top:8px;background:#25D366;color:#fff;border:0;border-radius:10px;">Send Private</button>';
+  setTimeout(()=>{ (document.querySelector('main')||document.body).appendChild(box); },1400);
+
+  async function loadDm(){
+    const other=Number(document.getElementById('dmId').value), myId=Number(identity.id);
+    const list=document.getElementById('dmMsgs');
+    if(!other){ list.textContent='Type user ID first'; return; }
+    const {data:msgs}=await db.from('credem_private_messages').select('*')
+      .or('and(sender_id.eq.'+myId+',receiver_id.eq.'+other+'),and(sender_id.eq.'+other+',receiver_id.eq.'+myId+')')
+      .order('id');
+    list.innerHTML='';
+    if(!msgs||!msgs.length){ list.textContent='No private messages yet'; return; }
+    for(const m of msgs){
+      const p=document.createElement('p');
+      p.textContent=(m.sender_id===myId?'You':'#'+m.sender_id)+': '+m.message;
+      list.appendChild(p);
+    }
+  }
+
+  document.addEventListener('click',async e=>{
+    if(e.target.id==='dmLoad') loadDm();
+    if(e.target.id==='dmSend'){
+      const other=Number(document.getElementById('dmId').value);
+      const txt=document.getElementById('dmText');
+      if(!other||!txt.value.trim()){ alert('Type ID and message'); return; }
+      const {error}=await db.from('credem_private_messages').insert({sender_id:Number(identity.id),receiver_id:other,message:txt.value.trim()});
+      if(error){ alert(error.message); return; }
+      txt.value=''; loadDm();
+    }
+  });
+})();
+</script>
 </body>
 </html>
