@@ -374,7 +374,7 @@ if (identity) showApp();
   let current=null;
 
   async function loadGroups(){
-    const {data:m}=await db.from('credem_group_members').select('group_id,role').eq('user_id',myId());
+    const {data:m}=await db.from('credem_group_members').select('group_id,role').eq('user_id',myId());.eq('user_id',myId()).eq('status','approved');
     const list=document.getElementById('gList'); if(!list) return;
     if(!m||!m.length){ list.innerHTML='No groups yet'; return; }
     list.innerHTML='';
@@ -417,14 +417,14 @@ if (identity) showApp();
       const invite=code();
       const {data:g,error}=await db.from('credem_groups').insert({name,admin_id:myId(),invite_code:invite}).select().single();
       if(error) return alert(error.message);
-      await db.from('credem_group_members').insert({group_id:g.id,user_id:myId(),role:'admin'});
+      await db.from('credem_group_members').insert({group_id:g.id,user_id:myId(),role:'admin',status:'approved'});
       alert('Group created. Invite code: '+invite); loadGroups();
     }
     if(e.target.id==='gJoin'){
       const c=document.getElementById('gCode').value.trim().toUpperCase(); if(!c) return;
       const {data:g}=await db.from('credem_groups').select('*').eq('invite_code',c).single();
       if(!g) return alert('Group not found');
-      await db.from('credem_group_members').insert({group_id:g.id,user_id:myId(),role:'member'});
+      await db.from('credem_group_members').insert({group_id:g.id,user_id:myId(),role:'member',status:'pending'});
       alert('Joined '+g.name); loadGroups();
     }
   });
@@ -461,5 +461,37 @@ if (identity) showApp();
   });
 })();
 </script>
+  <script>
+// Credem Admin Approvals
+(function(){
+  const box=document.createElement('div');
+  box.style.cssText='margin:16px 0;padding:14px;border:1px solid #ddd;border-radius:12px;';
+  box.innerHTML='<h3>Join Requests (Admin)</h3><div id="reqList">Loading...</div><button id="reqRefresh" style="width:100%;padding:12px;margin-top:8px;">Refresh Requests</button>';
+  setTimeout(()=>{ (document.querySelector('main')||document.body).appendChild(box); loadReq(); },900);
+
+  async function loadReq(){
+    const list=document.getElementById('reqList'); if(!list) return;
+    const {data:groups}=await db.from('credem_groups').select('*').eq('admin_id',Number(identity.id));
+    if(!groups||!groups.length){ list.innerHTML='You are not admin of any group'; return; }
+    list.innerHTML='';
+    for(const g of groups){
+      const {data:req}=await db.from('credem_group_members').select('*').eq('group_id',g.id).eq('status','pending');
+      if(!req||!req.length){ list.innerHTML+='<p>'+g.name+': No pending requests</p>'; continue; }
+      for(const r of req){
+        const d=document.createElement('div');
+        d.innerHTML='<p><b>#'+r.user_id+'</b> wants to join <b>'+g.name+'</b></p>';
+        const a=document.createElement('button'); a.textContent='Approve #'+r.user_id;
+        a.style.cssText='width:48%;padding:12px;background:#25D366;color:#fff;border:0;border-radius:10px;';
+        a.onclick=async()=>{ await db.from('credem_group_members').update({status:'approved'}).eq('group_id',g.id).eq('user_id',r.user_id); alert('Approved #'+r.user_id); loadReq(); };
+        const x=document.createElement('button'); x.textContent='Reject #'+r.user_id;
+        x.style.cssText='width:48%;padding:12px;background:red;color:#fff;border:0;border-radius:10px;float:right;';
+        x.onclick=async()=>{ await db.from('credem_group_members').delete().eq('group_id',g.id).eq('user_id',r.user_id); alert('Rejected #'+r.user_id); loadReq(); };
+        d.appendChild(a); d.appendChild(x); list.appendChild(d);
+      }
+    }
+  }
+  document.addEventListener('click',e=>{ if(e.target.id==='reqRefresh') loadReq(); });
+})();
+  </script>
 </body>
 </html>
