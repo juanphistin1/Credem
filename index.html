@@ -55,15 +55,28 @@ a{color:#22c55e}
 <p class="small">You are</p>
 <div id="myId" class="id"></div>
 <button class="dark" onclick="logout()">Remove identity from this phone</button>
+<div style="display:flex;gap:8px;margin:14px 0">
+<button onclick="showTab('tabDashboard')">Dashboard</button>
+<button onclick="showTab('tabChats')">Chats</button>
+<button onclick="showTab('tabLock')">Lock</button>
+<button onclick="showTab('tabDecode')">Decode</button>
+</div>
 <div id="listView">
-<h2>Chats</h2>
+<div id="tabDashboard">
+<h2>Dashboard</h2>
+<p id="dashName" class="small"></p>
+<p class="small">Coins: <b id="dashCoins">0</b></p>
+<p class="small">Invite friends to earn coins.</p>
+</div>
+<div id="tabChats" class="hidden"><h2>Chats</h2>
 <div id="chatList">Loading...</div>
 <hr>
 <h3>Start new chat</h3>
 <input id="newReceiver" placeholder="Receiver ID, example 525">
 <button onclick="startChat()">Open Chat</button>
 <hr>
-<h3>WhatsApp Nonsense</h3>
+</div>
+<div id="tabLock" class="hidden"><h3>Seal For WhatsApp</h3>
 <p class="small">Encrypt, save in database, get short code to share</p>
 <input id="waReceiver" placeholder="Receiver ID e.g. 525">
 <textarea id="waMessage" rows="3" placeholder="Type normal message"></textarea>
@@ -71,7 +84,8 @@ a{color:#22c55e}
 <textarea id="waOutput" rows="2" placeholder="Short code appears here" readonly></textarea>
 <button class="dark" onclick="copyCode()">Copy Code</button>
 <hr>
-<h3>Paste Nonsense Code</h3>
+</div>
+<div id="tabDecode" class="hidden"><h3>Open Sealed Message Code</h3>
 <textarea id="decodeInput" rows="2" placeholder="Paste the short code here"></textarea>
 <button onclick="decodeNonsense()">Fetch & Decrypt</button>
 <div id="decodeOutput" class="locked"></div>
@@ -86,9 +100,10 @@ a{color:#22c55e}
 <button onclick="sendInChat()">Lock & Send</button>
 </div>
 </div>
-<p class="small" style="margin-top:20px">Juan Phistino Concepts</p>
+<p class="small" style="text-align:center;opacity:.6;margin-top:16px">A Juan Phistino Concept</p>
 </div>
 <script>
+  function showTab(id){['tabDashboard','tabChats','tabLock','tabDecode'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));}
 const SUPABASE_URL = "https://dsuvbhofmgeumiyhycgb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tQ7FDEvN-hlCRchgyIfVfA_E4aZpqVk";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
