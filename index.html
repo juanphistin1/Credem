@@ -70,6 +70,9 @@ a{color:#22c55e}
 </div>
 <div id="tabChats" class="hidden"><h2>Chats</h2>
 <div id="chatList">Loading...</div>
+<h3>Chat Requests</h3><div id="reqList">Loading...</div>
+<h3>Members</h3><div id="memberList">Loading...</div>
+<h3>Groups</h3><div id="groupList">Loading...</div>
 <hr>
 <h3>Start new chat</h3>
 <input id="newReceiver" placeholder="Receiver ID, example 525">
@@ -772,6 +775,19 @@ if (identity) showApp();
     }
   });
 })();
+    async function loadSections(){
+let me=getMyId();
+let {data:ms}=await db.from('credem_private_messages').select('sender_id,receiver_id').or(`sender_id.eq.${me},receiver_id.eq.${me}`);
+let sent=new Set((ms||[]).filter(x=>x.sender_id==me).map(x=>x.receiver_id));
+let req=[...new Set((ms||[]).filter(x=>x.receiver_id==me&&!sent.has(x.sender_id)).map(x=>x.sender_id))];
+reqList.innerHTML=req.length?req.map(id=>`<div class="chatItem" onclick="openChat(${id})">#${id} wants to chat</div>`).join(''):'No requests';
+let {data:mem}=await db.from('identities').select('*').neq('id',me);
+memberList.innerHTML=(mem||[]).map(m=>`<div class="chatItem" onclick="openChat(${m.id})">${m.name||''} #${m.id}</div>`).join('')||'No members';
+let {data:gr}=await db.from('credem_groups').select('*');
+groupList.innerHTML=(gr||[]).map(g=>`<div class="chatItem" onclick="window.openGroupChat?openGroupChat(${g.id}):alert('${g.name}')">${g.name}</div>`).join('')||'No groups';
+}
+setInterval(()=>{if(!tabChats.classList.contains('hidden'))loadSections()},5000);
+    loadSections();
                                </script>
 </body>
 </html>
