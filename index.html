@@ -301,5 +301,58 @@ function logout() {
 }
 if (identity) showApp();
 </script>
+  <script>
+// Credem Invite + Share
+(function () {
+  function getMyId() {
+    const m = document.body.innerText.match(/#(\d+)/);
+    return m ? m[1] : null;
+  }
+
+  function fillReceiver(id) {
+    document.querySelectorAll('input').forEach(function (inp) {
+      const ph = (inp.placeholder || '').toLowerCase();
+      if (ph.includes('receiver')) {
+        inp.value = id;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    });
+  }
+
+  // 1. If opened from invite link ?chat=650, auto-fill
+  const params = new URLSearchParams(location.search);
+  const chatId = params.get('chat');
+  if (chatId) {
+    setTimeout(function () { fillReceiver(chatId); }, 800);
+  }
+
+  // 2. Add Invite button
+  const btn = document.createElement('button');
+  btn.textContent = 'Invite Friends / Share My ID';
+  btn.style.cssText = 'width:100%;padding:14px;margin:12px 0;border:0;border-radius:10px;background:#25D366;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;';
+
+  btn.onclick = async function () {
+    const myId = getMyId();
+    if (!myId) { alert('Create your identity first'); return; }
+
+    const link = location.origin + location.pathname + '?chat=' + myId;
+    const text = 'Chat with me privately on Credem. My ID is #' + myId + '\n' + link;
+
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Credem Invite', text: text, url: link }); }
+      catch (e) {}
+    } else {
+      await navigator.clipboard.writeText(text);
+      alert('Invite link copied:\n' + link);
+    }
+  };
+
+  // Put button at top of page content
+  setTimeout(function () {
+    const target = document.querySelector('main') || document.body;
+    target.prepend(btn);
+  }, 500);
+})();
+</script>
 </body>
 </html>
