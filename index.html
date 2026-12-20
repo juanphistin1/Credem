@@ -705,5 +705,56 @@ if (identity) showApp();
   });
 })();
 </script>
+  <script>
+// Credem Pictures / Files / Videos
+(function(){
+  const box=document.createElement('div');
+  box.style.cssText='margin:16px 0;padding:14px;border:1px solid #ddd;border-radius:12px;';
+  box.innerHTML='<h3>Send Picture / File / Video</h3><select id="fileDest" style="width:100%;padding:12px;"><option value="group">To Group (selected above)</option><option value="private">To Private ID (typed above)</option></select><input id="filePick" type="file" style="width:100%;padding:12px;box-sizing:border-box;"><button id="fileSend" style="width:100%;padding:12px;background:#25D366;color:#fff;border:0;border-radius:10px;">Upload & Send</button><div id="fileList" style="margin-top:10px;"></div><button id="fileRefresh" style="width:100%;padding:12px;margin-top:8px;">Show Group Files</button>';
+  setTimeout(()=>{ (document.querySelector('main')||document.body).appendChild(box); },1500);
+
+  async function showFiles(){
+    const grp=document.getElementById('chatGrp'), list=document.getElementById('fileList');
+    if(!grp||!grp.value){ list.textContent='Select group above first'; return; }
+    const {data}=await db.from('credem_group_messages').select('*').eq('group_id',grp.value).not('file_url','is',null).order('id');
+    list.innerHTML='';
+    if(!data||!data.length){ list.textContent='No files in group yet'; return; }
+    for(const m of data){
+      const d=document.createElement('div');
+      d.innerHTML='<p>#'+m.user_id+': '+(m.file_name||'file')+'</p>';
+      if(/\.(jpg|jpeg|png|gif|webp)$/i.test(m.file_name||'')) d.innerHTML+='<img src="'+m.file_url+'" style="max-width:100%;border-radius:10px;">';
+      else if(/\.(mp4|webm|mov)$/i.test(m.file_name||'')) d.innerHTML+='<video src="'+m.file_url+'" controls style="max-width:100%;"></video>';
+      else d.innerHTML+='<a href="'+m.file_url+'" target="_blank">Open file</a>';
+      list.appendChild(d);
+    }
+  }
+
+  document.addEventListener('click',async e=>{
+    if(e.target.id==='fileRefresh') showFiles();
+    if(e.target.id==='fileSend'){
+      const f=document.getElementById('filePick').files[0];
+      if(!f){ alert('Pick a picture/file/video first'); return; }
+      e.target.textContent='Uploading...';
+      const path=Date.now()+'-'+f.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+      const {error:upErr}=await db.storage.from('credem-files').upload(path,f);
+      if(upErr){ alert(upErr.message); e.target.textContent='Upload & Send'; return; }
+      const url=db.storage.from('credem-files').getPublicUrl(path).data.publicUrl;
+      let error;
+      if(document.getElementById('fileDest').value==='group'){
+        const grp=document.getElementById('chatGrp');
+        if(!grp.value){ alert('Select group above'); return; }
+        ({error}=await db.from('credem_group_messages').insert({group_id:Number(grp.value),user_id:Number(identity.id),message:'📎 '+f.name,file_url:url,file_name:f.name}));
+      }else{
+        const other=Number(document.getElementById('dmId').value);
+        if(!other){ alert('Type private ID above'); return; }
+        ({error}=await db.from('credem_private_messages').insert({sender_id:Number(identity.id),receiver_id:other,message:'📎 '+f.name,file_url:url,file_name:f.name}));
+      }
+      e.target.textContent='Upload & Send';
+      if(error){ alert(error.message); return; }
+      alert('File sent ✅'); showFiles();
+    }
+  });
+})();
+                               </script>
 </body>
 </html>
