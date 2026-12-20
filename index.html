@@ -652,6 +652,7 @@ if (identity) showApp();
       const p=document.createElement('p');
       p.textContent='#'+m.user_id+': '+m.message;
       list.appendChild(p);
+      if(m.file_url&&/\.(jpg|jpeg|png|gif|webp)/i.test(m.file_url)){const im=document.createElement('img');im.src=m.file_url;im.style.maxWidth='220px';im.style.display='block';list.appendChild(im);}
     }
   }
 
