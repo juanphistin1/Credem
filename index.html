@@ -710,7 +710,7 @@ if (identity) showApp();
 (function(){
   const box=document.createElement('div');
   box.style.cssText='margin:16px 0;padding:14px;border:1px solid #ddd;border-radius:12px;';
-  box.innerHTML='<h3>Send Picture / File / Video</h3><select id="fileDest" style="width:100%;padding:12px;"><option value="group">To Group (selected above)</option><option value="private">To Private ID (typed above)</option></select><input id="filePick" type="file" style="width:100%;padding:12px;box-sizing:border-box;"><button id="fileSend" style="width:100%;padding:12px;background:#25D366;color:#fff;border:0;border-radius:10px;">Upload & Send</button><div id="fileList" style="margin-top:10px;"></div><button id="fileRefresh" style="width:100%;padding:12px;margin-top:8px;">Show Group Files</button>';
+  box.innerHTML='<h3>Send Picture / File / Video</h3><select id="fileDest" style="width:100%;padding:12px;"><option value="group">To Group (selected above)</option><option value="private">To Private ID (typed above)</option></select><input id="fileCaption" placeholder="Write message with file (optional)" style="width:100%;padding:12px;box-sizing:border-box;"><input id="filePick" type="file" style="width:100%;padding:12px;box-sizing:border-box;"><button id="fileSend" style="width:100%;padding:12px;background:#25D366;color:#fff;border:0;border-radius:10px;">Upload & Send</button><div id="fileList" style="margin-top:10px;"></div><button id="fileRefresh" style="width:100%;padding:12px;margin-top:8px;">Show Group Files</button>';
   setTimeout(()=>{ (document.querySelector('main')||document.body).appendChild(box); },1500);
 
   async function showFiles(){
@@ -743,11 +743,11 @@ if (identity) showApp();
       if(document.getElementById('fileDest').value==='group'){
         const grp=document.getElementById('chatGrp');
         if(!grp.value){ alert('Select group above'); return; }
-        ({error}=await db.from('credem_group_messages').insert({group_id:Number(grp.value),user_id:Number(identity.id),message:'📎 '+f.name,file_url:url,file_name:f.name}));
+        ({error}=await db.from('credem_group_messages').insert({group_id:Number(grp.value),user_id:Number(identity.id),message:(document.getElementById('fileCaption').value.trim()||'📎 '+f.name),file_url:url,file_name:f.name}));
       }else{
         const other=Number(document.getElementById('dmId').value);
         if(!other){ alert('Type private ID above'); return; }
-        ({error}=await db.from('credem_private_messages').insert({sender_id:Number(identity.id),receiver_id:other,message:'📎 '+f.name,file_url:url,file_name:f.name}));
+        ({error}=await db.from('credem_private_messages').insert({sender_id:Number(identity.id),receiver_id:other,message:(document.getElementById('fileCaption').value.trim()||'📎 '+f.name),file_url:url,file_name:f.name}));
       }
       e.target.textContent='Upload & Send';
       if(error){ alert(error.message); return; }
