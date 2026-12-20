@@ -788,6 +788,7 @@ groupList.innerHTML=(gr||[]).map(g=>`<div class="chatItem" onclick="window.openG
 }
 setInterval(()=>{if(!tabChats.classList.contains('hidden'))loadSections()},5000);
     loadSections();
+    setInterval(()=>{document.querySelectorAll('button').forEach(b=>{if(b.textContent.trim().startsWith('Refresh')){b.style.display='none';b.click()}})},5000);
                                </script>
 </body>
 </html>
