@@ -224,7 +224,7 @@ function startChat() {
 }
 function openChat(pid) {
   currentChat = String(pid);
-  document.getElementById("listView").classList.add("hidden");
+  document.getElementById("tabChats").classList.add("hidden");
   document.getElementById("chatView").classList.remove("hidden");
   document.getElementById("chatTitle").textContent = "Chat with #" + pid;
   renderChatMessages();
@@ -232,7 +232,7 @@ function openChat(pid) {
 function showList() {
   currentChat = null;
   document.getElementById("chatView").classList.add("hidden");
-  document.getElementById("listView").classList.remove("hidden");
+  document.getElementById("tabChats").classList.remove("hidden");
   renderChatList();
 }
 async function renderChatMessages() {
