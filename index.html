@@ -493,5 +493,50 @@ if (identity) showApp();
   document.addEventListener('click',e=>{ if(e.target.id==='reqRefresh') loadReq(); });
 })();
   </script>
+  <script>
+// Credem Members: Remove + Leave
+(function(){
+  const box=document.createElement('div');
+  box.style.cssText='margin:16px 0;padding:14px;border:1px solid #ddd;border-radius:12px;';
+  box.innerHTML='<h3>Group Members</h3><div id="memList">Loading...</div><button id="memRefresh" style="width:100%;padding:12px;margin-top:8px;">Refresh Members</button>';
+  setTimeout(()=>{ (document.querySelector('main')||document.body).appendChild(box); loadMem(); },1000);
+
+  async function loadMem(){
+    const list=document.getElementById('memList'); if(!list) return;
+    const myId=Number(identity.id);
+    const {data:mine}=await db.from('credem_group_members').select('*').eq('user_id',myId).eq('status','approved');
+    if(!mine||!mine.length){ list.innerHTML='No approved groups'; return; }
+    list.innerHTML='';
+    for(const m of mine){
+      const {data:g}=await db.from('credem_groups').select('*').eq('id',m.group_id).single();
+      if(!g) continue;
+      list.innerHTML+='<p><b>'+g.name+'</b> - You are '+m.role+'</p>';
+      const {data:members}=await db.from('credem_group_members').select('*').eq('group_id',g.id).eq('status','approved');
+      for(const r of (members||[])){
+        const d=document.createElement('div');
+        d.innerHTML='<p>#'+r.user_id+' ('+r.role+')</p>';
+        if(m.role==='admin' && r.user_id!==myId){
+          const b=document.createElement('button'); b.textContent='Remove #'+r.user_id;
+          b.style.cssText='width:100%;padding:10px;background:red;color:#fff;border:0;border-radius:10px;';
+          b.onclick=async()=>{ if(!confirm('Remove #'+r.user_id+'?'))return;
+            await db.from('credem_group_members').delete().eq('group_id',g.id).eq('user_id',r.user_id);
+            alert('Removed #'+r.user_id); loadMem(); };
+          d.appendChild(b);
+        }
+        list.appendChild(d);
+      }
+      if(m.role!=='admin'){
+        const b=document.createElement('button'); b.textContent='Leave '+g.name;
+        b.style.cssText='width:100%;padding:12px;background:red;color:#fff;border:0;border-radius:10px;margin:8px 0;';
+        b.onclick=async()=>{ if(!confirm('Leave '+g.name+'?'))return;
+          await db.from('credem_group_members').delete().eq('group_id',g.id).eq('user_id',myId);
+          alert('You left '+g.name); location.reload(); };
+        list.appendChild(b);
+      }
+    }
+  }
+  document.addEventListener('click',e=>{ if(e.target.id==='memRefresh') loadMem(); });
+})();
+</script>
 </body>
 </html>
