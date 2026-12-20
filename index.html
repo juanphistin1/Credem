@@ -442,7 +442,8 @@ if (identity) showApp();
     <h3>My Profile</h3>
     <p>You are <b>#${identity.id}</b></p>
     <p>Passkey / Identity backup:</p>
-    <textarea id="myPass" readonly style="width:100%;height:110px;padding:10px;">${JSON.stringify(identity)}</textarea>
+    <textarea id="myPass" readonly style="display:none;width:100%;height:110px;padding:10px;">${JSON.stringify(identity)}</textarea>
+    <button onclick="const p=document.getElementById('myPass');p.style.display=p.style.display=='none'?'block':'none'" style="width:100%;padding:12px;margin-top:8px">Show / Hide Passkey</button>
     <button id="copyPass" style="width:100%;padding:12px;margin-top:8px;background:#111;color:#fff;border:0;border-radius:10px;">Copy My Passkey</button>
     <button id="savePass" style="width:100%;padding:12px;margin-top:8px;background:#25D366;color:#fff;border:0;border-radius:10px;">Save Passkey File</button>
     <p style="color:red;">Never share this. Anyone with it can become you.</p>`;
