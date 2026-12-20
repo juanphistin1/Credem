@@ -17,14 +17,12 @@ body{font-family:Arial,sans-serif;background:#0b0f14;color:#fff;margin:0}
 input,textarea{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #334155;background:#0b0f14;color:#fff;box-sizing:border-box;font-size:16px}
 button{width:100%;padding:15px;border:0;border-radius:10px;background:#22c55e;color:#04120a;font-weight:bold;margin-top:10px;font-size:16px}
 button.dark{background:#26313d;color:#fff}
-button.smallbtn{width:auto;padding:8px 14px;font-size:13px;margin:4px 4px 4px 0}
 .words{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .word{border:1px dashed #22c55e;border-radius:8px;padding:10px;text-align:center;font-size:14px}
 .locked{border:1px solid #26313d;border-radius:12px;padding:14px;margin:10px 0;background:#0b0f14}
 .small{color:#9ca3af;font-size:13px}
 .id{font-size:28px;color:#22c55e;font-weight:bold}
 .chatrow{padding:14px;border-bottom:1px solid #26313d;cursor:pointer}
-.chatrow:active{background:#1a2330}
 .bubble{padding:10px 14px;border-radius:14px;margin:8px 0;max-width:85%;word-break:break-word}
 .me{background:#166534;margin-left:auto}
 .them{background:#1e293b}
@@ -37,8 +35,6 @@ a{color:#22c55e}
 <div class="wrap">
 <div class="logo">Cre<span>dem</span></div>
 <p class="sub">Only the intended receiver can open a Locked message. No names. No phone numbers.</p>
-
-<!-- STEP 1 -->
 <div id="step1" class="card">
 <h2>Create your identity</h2>
 <button onclick="createIdentity()">Create Identity</button>
@@ -49,124 +45,87 @@ a{color:#22c55e}
 <textarea id="restoreWords" rows="3" placeholder="Type your 12 words in order"></textarea>
 <button class="dark" onclick="restoreIdentity()">Restore</button>
 </div>
-
-<!-- STEP 2 -->
 <div id="step2" class="card hidden">
 <h2>Confirm your words</h2>
 <p id="question"></p>
 <input id="answer" placeholder="Type the word here">
 <button onclick="confirmWord()">Confirm</button>
 </div>
-
-<!-- MAIN APP -->
 <div id="app" class="card hidden">
 <p class="small">You are</p>
 <div id="myId" class="id"></div>
 <button class="dark" onclick="logout()">Remove identity from this phone</button>
-
-<!-- CHAT LIST VIEW -->
 <div id="listView">
-  <h2>Chats</h2>
-  <div id="chatList">Loading...</div>
-  <hr>
-  <h3>Start new chat</h3>
-  <input id="newReceiver" placeholder="Receiver ID, example 525">
-  <button onclick="startChat()">Open Chat</button>
-  <hr>
-  <h3>WhatsApp Nonsense</h3>
-  <p class="small">Encrypt → save in database → get short code to share</p>
-  <input id="waReceiver" placeholder="Receiver ID e.g. 525">
-  <textarea id="waMessage" rows="3" placeholder="Type normal message"></textarea>
-  <button onclick="makeNonsense()">Lock & Get Share Code</button>
-  <textarea id="waOutput" rows="2" placeholder="Short code appears here" readonly></textarea>
-  <button class="dark" onclick="copyCode()">Copy Code</button>
-  <hr>
-  <h3>Paste Nonsense Code</h3>
-  <textarea id="decodeInput" rows="2" placeholder="Paste the short code here"></textarea>
-  <button onclick="decodeNonsense()">Fetch & Decrypt</button>
-  <div id="decodeOutput" class="locked"></div>
+<h2>Chats</h2>
+<div id="chatList">Loading...</div>
+<hr>
+<h3>Start new chat</h3>
+<input id="newReceiver" placeholder="Receiver ID, example 525">
+<button onclick="startChat()">Open Chat</button>
+<hr>
+<h3>WhatsApp Nonsense</h3>
+<p class="small">Encrypt, save in database, get short code to share</p>
+<input id="waReceiver" placeholder="Receiver ID e.g. 525">
+<textarea id="waMessage" rows="3" placeholder="Type normal message"></textarea>
+<button onclick="makeNonsense()">Lock & Get Share Code</button>
+<textarea id="waOutput" rows="2" placeholder="Short code appears here" readonly></textarea>
+<button class="dark" onclick="copyCode()">Copy Code</button>
+<hr>
+<h3>Paste Nonsense Code</h3>
+<textarea id="decodeInput" rows="2" placeholder="Paste the short code here"></textarea>
+<button onclick="decodeNonsense()">Fetch & Decrypt</button>
+<div id="decodeOutput" class="locked"></div>
 </div>
-
-<!-- 1-TO-1 CHAT VIEW -->
 <div id="chatView" class="hidden">
-  <button class="back" onclick="showList()">← Back to chats</button>
-  <h2 id="chatTitle">Chat</h2>
-  <div id="chatMessages"></div>
-  <textarea id="chatInput" rows="2" placeholder="Type message..."></textarea>
-  <label class="small">📎 Optional picture/file</label>
-  <input id="chatFile" type="file">
-  <button onclick="sendInChat()">Lock & Send</button>
+<button class="back" onclick="showList()">Back to chats</button>
+<h2 id="chatTitle">Chat</h2>
+<div id="chatMessages"></div>
+<textarea id="chatInput" rows="2" placeholder="Type message..."></textarea>
+<label class="small">Optional picture/file</label>
+<input id="chatFile" type="file">
+<button onclick="sendInChat()">Lock & Send</button>
 </div>
 </div>
-
 <p class="small" style="margin-top:20px">Juan Phistino Concepts</p>
 </div>
-
 <script>
 const SUPABASE_URL = "https://dsuvbhofmgeumiyhycgb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tQ7FDEvN-hlCRchgyIfVfA_E4aZpqVk";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const list = ["river","stone","market","eagle","forest","ocean","silver","garden","window","bridge","candle","harbor","mountain","yellow","winter","summer","planet","mirror","velvet","copper","island","thunder","meadow","crystal","falcon","bamboo","sunset","marble","orbit","pencil"];
-
 let identity = JSON.parse(localStorage.getItem("credemIdentity") || "null");
 let pending = null;
 let confirmIndex = 0;
-let currentChat = null; // the other person's id
+let currentChat = null;
 let allMessages = [];
-
-// ---------- KEY DERIVATION ----------
 async function deriveKeyPair(words) {
   const data = new TextEncoder().encode(words.join(" ").toLowerCase().trim());
   const buf = await crypto.subtle.digest("SHA-256", data);
-  const seed = new Uint8Array(buf); // 32 bytes
-  return nacl.box.keyPair.fromSecretKey(seed);
+  return nacl.box.keyPair.fromSecretKey(new Uint8Array(buf));
 }
-
 async function ensurePublicKey() {
-  if (!identity.kp) {
-    identity.kp = await deriveKeyPair(identity.words);
-  }
+  if (!identity.kp) identity.kp = await deriveKeyPair(identity.words);
   const { data } = await db.from("keys").select("pub").eq("id", Number(identity.id)).maybeSingle();
-  if (!data) {
-    await db.from("keys").insert({
-      id: Number(identity.id),
-      pub: nacl.util.encodeBase64(identity.kp.publicKey)
-    });
-  }
+  if (!data) await db.from("keys").insert({ id: Number(identity.id), pub: nacl.util.encodeBase64(identity.kp.publicKey) });
 }
-
-// ---------- ENCRYPT / DECRYPT ----------
 async function encryptFor(receiverId, plaintext) {
   const { data: rec } = await db.from("keys").select("pub").eq("id", Number(receiverId)).single();
   if (!rec) throw new Error("Receiver has not opened Credem yet. They must create/restore identity first.");
-  const theirPub = nacl.util.decodeBase64(rec.pub);
   const nonce = nacl.randomBytes(24);
-  const msgBytes = nacl.util.decodeUTF8(plaintext);
-  const boxed = nacl.box(msgBytes, nonce, theirPub, identity.kp.secretKey);
+  const boxed = nacl.box(nacl.util.decodeUTF8(plaintext), nonce, nacl.util.decodeBase64(rec.pub), identity.kp.secretKey);
   const full = new Uint8Array(24 + boxed.length);
-  full.set(nonce);
-  full.set(boxed, 24);
+  full.set(nonce); full.set(boxed, 24);
   return nacl.util.encodeBase64(full);
 }
-
 async function decryptFrom(senderId, cipherB64) {
   try {
     const { data: send } = await db.from("keys").select("pub").eq("id", Number(senderId)).single();
     if (!send) return null;
-    const theirPub = nacl.util.decodeBase64(send.pub);
     const full = nacl.util.decodeBase64(cipherB64);
-    const nonce = full.slice(0, 24);
-    const boxed = full.slice(24);
-    const opened = nacl.box.open(boxed, nonce, theirPub, identity.kp.secretKey);
-    if (!opened) return null;
-    return nacl.util.encodeUTF8(opened);
-  } catch (e) {
-    return null;
-  }
+    const opened = nacl.box.open(full.slice(24), full.slice(0,24), nacl.util.decodeBase64(send.pub), identity.kp.secretKey);
+    return opened ? nacl.util.encodeUTF8(opened) : null;
+  } catch(e) { return null; }
 }
-
-// ---------- IDENTITY ----------
 function createIdentity() {
   const id = String(Math.floor(Math.random() * 900) + 100);
   const words = [];
@@ -177,289 +136,169 @@ function createIdentity() {
   pending = { id, words };
   let html = "<p>Your Public ID is</p><div class='id'>#" + id + "</div>";
   html += "<p class='small'>Write these 12 words down in order. Never share them.</p><div class='words'>";
-  words.forEach((w, i) => { html += "<div class='word'>" + (i + 1) + ". " + w + "</div>"; });
+  words.forEach((w,i) => { html += "<div class='word'>" + (i+1) + ". " + w + "</div>"; });
   html += "</div><button onclick='startConfirm()'>I have written them down</button>";
   document.getElementById("result").innerHTML = html;
 }
-
 function startConfirm() {
   confirmIndex = Math.floor(Math.random() * 12);
   document.getElementById("step1").classList.add("hidden");
   document.getElementById("step2").classList.remove("hidden");
   document.getElementById("question").textContent = "Type word number " + (confirmIndex + 1);
 }
-
 async function confirmWord() {
   const ans = document.getElementById("answer").value.trim().toLowerCase();
   if (ans !== pending.words[confirmIndex]) { alert("Wrong word. Try again."); return; }
-  const word_hash = await hashWords(pending.words);
-  const res = await db.from("identities").insert({ public_id: pending.id, word_hash: word_hash });
+  const res = await db.from("identities").insert({ public_id: pending.id, word_hash: await hashWords(pending.words) });
   if (res.error) { alert("Supabase error: " + res.error.message); return; }
   identity = pending;
   localStorage.setItem("credemIdentity", JSON.stringify(identity));
   await showApp();
 }
-
 async function restoreIdentity() {
-  const id = document.getElementById("restoreId").value.trim().replace("#", "");
+  const id = document.getElementById("restoreId").value.trim().replace("#","");
   const words = document.getElementById("restoreWords").value.trim().toLowerCase().split(/\s+/);
   if (words.length !== 12) { alert("Type all 12 words."); return; }
   const res = await db.from("identities").select("*").eq("public_id", id).single();
   if (res.error || !res.data) { alert("Identity not found."); return; }
   if (res.data.word_hash !== await hashWords(words)) { alert("Words do not match."); return; }
-  identity = { id: id, words: words };
+  identity = { id, words };
   localStorage.setItem("credemIdentity", JSON.stringify(identity));
   await showApp();
 }
-
 async function hashWords(words) {
-  const data = new TextEncoder().encode(words.join(" ").toLowerCase().trim());
-  const buf = await crypto.subtle.digest("SHA-256", data);
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(words.join(" ").toLowerCase().trim()));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
 }
-
-// ---------- APP START ----------
 async function showApp() {
   document.getElementById("step1").classList.add("hidden");
   document.getElementById("step2").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden");
   document.getElementById("myId").textContent = "#" + identity.id;
-
-  // THIS IS THE LINE TO CALL AFTER LOGIN
   await ensurePublicKey();
-
-  // Handle invite link
-  const params = new URLSearchParams(location.search);
-  const invite = params.get("invite");
-  if (invite) {
-    document.getElementById("newReceiver").value = invite.replace("#", "");
-    startChat();
-  }
-
+  const invite = new URLSearchParams(location.search).get("invite");
+  if (invite) { document.getElementById("newReceiver").value = invite.replace("#",""); startChat(); }
   loadAllMessages();
-  db.channel("credem").on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, () => {
-    loadAllMessages();
-  }).subscribe();
+  db.channel("credem").on("postgres_changes", { event:"INSERT", schema:"public", table:"messages" }, loadAllMessages).subscribe();
 }
-
-// ---------- CHAT LIST ----------
 async function loadAllMessages() {
-  const res = await db.from("messages")
-    .select("*")
-    .or(`sender_id.eq.\( {identity.id},receiver_ids.cs.{" \){identity.id}"}`)
-    .order("created_at", { ascending: true });
-
-  if (res.error) {
-    document.getElementById("chatList").textContent = "Error: " + res.error.message;
-    return;
-  }
-  allMessages = res.data || [];
+  const sent = await db.from("messages").select("*").eq("sender_id", identity.id);
+  const received = await db.from("messages").select("*").contains("receiver_ids", [identity.id]);
+  const err = sent.error || received.error;
+  if (err) { document.getElementById("chatList").textContent = "Error: " + err.message; return; }
+  const map = new Map();
+  [...(sent.data||[]), ...(received.data||[])].forEach(m => map.set(m.id, m));
+  allMessages = [...map.values()].sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
   renderChatList();
   if (currentChat) renderChatMessages();
 }
-
 function renderChatList() {
   const people = new Set();
   allMessages.forEach(m => {
-    if (m.sender_id === identity.id) {
-      (m.receiver_ids || []).forEach(r => people.add(r));
-    } else {
-      people.add(m.sender_id);
-    }
+    if (String(m.sender_id) === String(identity.id)) (m.receiver_ids||[]).forEach(r => people.add(String(r)));
+    else people.add(String(m.sender_id));
   });
-
   const box = document.getElementById("chatList");
-  if (people.size === 0) {
-    box.innerHTML = "<p class='small'>No chats yet. Start one below.</p>";
-    return;
-  }
-
-  box.innerHTML = [...people].map(pid => {
-    return `<div class="chatrow" onclick="openChat('${pid}')">
-      <b>#${pid}</b>
-      <div class="small">Tap to open</div>
-    </div>`;
-  }).join("");
+  if (!people.size) { box.innerHTML = "<p class='small'>No chats yet. Start one below.</p>"; return; }
+  box.innerHTML = [...people].map(pid => "<div class='chatrow' onclick=\"openChat('" + pid + "')\"><b>#" + pid + "</b><div class='small'>Tap to open</div></div>").join("");
 }
-
 function startChat() {
-  const id = document.getElementById("newReceiver").value.trim().replace("#", "");
+  const id = document.getElementById("newReceiver").value.trim().replace("#","");
   if (!id) { alert("Enter a Receiver ID"); return; }
   openChat(id);
 }
-
 function openChat(pid) {
-  currentChat = pid;
+  currentChat = String(pid);
   document.getElementById("listView").classList.add("hidden");
   document.getElementById("chatView").classList.remove("hidden");
   document.getElementById("chatTitle").textContent = "Chat with #" + pid;
   renderChatMessages();
 }
-
 function showList() {
   currentChat = null;
   document.getElementById("chatView").classList.add("hidden");
   document.getElementById("listView").classList.remove("hidden");
   renderChatList();
 }
-
 async function renderChatMessages() {
   const box = document.getElementById("chatMessages");
   const msgs = allMessages.filter(m => {
-    const receivers = m.receiver_ids || [];
-    return (m.sender_id === identity.id && receivers.includes(currentChat)) ||
-           (m.sender_id === currentChat && receivers.includes(identity.id));
+    const receivers = (m.receiver_ids||[]).map(String);
+    return (String(m.sender_id) === String(identity.id) && receivers.includes(currentChat)) ||
+           (String(m.sender_id) === currentChat && receivers.includes(String(identity.id)));
   });
-
-  if (msgs.length === 0) {
-    box.innerHTML = "<p class='small'>No messages yet.</p>";
-    return;
-  }
-
+  if (!msgs.length) { box.innerHTML = "<p class='small'>No messages yet.</p>"; return; }
   let html = "";
   for (const m of msgs) {
-    const isMe = m.sender_id === identity.id;
-    let text = "";
-    if (isMe) {
-      text = "[Encrypted message sent]";
-    } else {
-      const plain = await decryptFrom(m.sender_id, m.body);
-      text = plain || "[Cannot decrypt]";
-    }
-    html += `<div class="bubble \( {isMe ? "me" : "them"}"> \){esc(text)}`;
+    const isMe = String(m.sender_id) === String(identity.id);
+    const text = isMe ? "[Encrypted message sent]" : (await decryptFrom(m.sender_id, m.body) || "[Cannot decrypt]");
+    html += "<div class='bubble " + (isMe ? "me" : "them") + "'>" + esc(text);
     if (m.attachment_url) {
-      if ((m.attachment_type || "").startsWith("image/")) {
-        html += `<br><img class="attach" src="${esc(m.attachment_url)}">`;
-      }
-      html += `<br><a href="${esc(m.attachment_url)}" target="_blank">File: ${esc(m.attachment_name || "file")}</a>`;
+      if ((m.attachment_type||"").startsWith("image/")) html += "<br><img class='attach' src='" + esc(m.attachment_url) + "'>";
+      html += "<br><a href='" + esc(m.attachment_url) + "' target='_blank'>File: " + esc(m.attachment_name || "file") + "</a>";
     }
-    html += `</div>`;
+    html += "</div>";
   }
   box.innerHTML = html;
-  box.scrollTop = box.scrollHeight;
 }
-
 async function sendInChat() {
   const text = document.getElementById("chatInput").value.trim();
   const file = document.getElementById("chatFile").files[0];
   if (!text && !file) { alert("Write a message or add a file"); return; }
-
   let attachment_url = null, attachment_type = null, attachment_name = null;
   if (file) {
-    const path = Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
     const up = await db.storage.from("credem-files").upload(path, file);
     if (up.error) { alert("Upload failed: " + up.error.message); return; }
     attachment_url = db.storage.from("credem-files").getPublicUrl(path).data.publicUrl;
-    attachment_type = file.type;
-    attachment_name = file.name;
+    attachment_type = file.type; attachment_name = file.name;
   }
-
-  let body = "";
+  let body = "[file only]";
   if (text) {
-    try {
-      body = await encryptFor(currentChat, text);
-    } catch (e) {
-      alert(e.message);
-      return;
-    }
+    try { body = await encryptFor(currentChat, text); }
+    catch(e) { alert(e.message); return; }
   }
-
-  const res = await db.from("messages").insert({
-    sender_id: identity.id,
-    receiver_ids: [currentChat],
-    body: body || "[file only]",
-    is_individual: true,
-    attachment_url,
-    attachment_type,
-    attachment_name
-  });
-
+  const res = await db.from("messages").insert({ sender_id: identity.id, receiver_ids:[currentChat], body, is_individual:true, attachment_url, attachment_type, attachment_name });
   if (res.error) { alert("Send failed: " + res.error.message); return; }
-
   document.getElementById("chatInput").value = "";
   document.getElementById("chatFile").value = "";
   loadAllMessages();
 }
-
-// ---------- WHATSAPP NONSENSE ----------
 async function makeNonsense() {
-  const receiver = document.getElementById("waReceiver").value.trim().replace("#", "");
+  const receiver = document.getElementById("waReceiver").value.trim().replace("#","");
   const msg = document.getElementById("waMessage").value.trim();
   if (!receiver || !msg) { alert("Enter Receiver ID and message"); return; }
-
   let cipher;
-  try {
-    cipher = await encryptFor(receiver, msg);
-  } catch (e) {
-    alert(e.message);
-    return;
-  }
-
-  const res = await db.from("messages").insert({
-    sender_id: identity.id,
-    receiver_ids: [receiver],
-    body: cipher,
-    is_individual: true
-  }).select("id").single();
-
+  try { cipher = await encryptFor(receiver, msg); }
+  catch(e) { alert(e.message); return; }
+  const res = await db.from("messages").insert({ sender_id: identity.id, receiver_ids:[receiver], body:cipher, is_individual:true }).select("id").single();
   if (res.error) { alert("Save failed: " + res.error.message); return; }
-
-  // Short nonsense code (\~20-30 chars)
-  const code = "C" + res.data.id.toString(36).toUpperCase() + "X" + Math.random().toString(36).slice(2, 6).toUpperCase();
-  document.getElementById("waOutput").value = code;
+  document.getElementById("waOutput").value = "C" + res.data.id.toString(36).toUpperCase() + "X" + Math.random().toString(36).slice(2,6).toUpperCase();
   alert("Short code ready. Copy it and share on WhatsApp.");
 }
-
 function copyCode() {
   const t = document.getElementById("waOutput");
-  t.select();
-  document.execCommand("copy");
-  alert("Copied!");
+  t.select(); document.execCommand("copy"); alert("Copied!");
 }
-
 async function decodeNonsense() {
   const code = document.getElementById("decodeInput").value.trim().toUpperCase();
   if (!code.startsWith("C")) { alert("Not a valid Credem code"); return; }
-
-  // Extract the message id from the code
-  const part = code.slice(1).split("X")[0];
-  const msgId = parseInt(part, 36);
+  const msgId = parseInt(code.slice(1).split("X")[0], 36);
   if (!msgId) { alert("Invalid code"); return; }
-
   const res = await db.from("messages").select("*").eq("id", msgId).single();
-  if (res.error || !res.data) {
-    document.getElementById("decodeOutput").innerHTML = "Message not found.";
-    return;
-  }
-
+  const out = document.getElementById("decodeOutput");
+  if (res.error || !res.data) { out.textContent = "Message not found."; return; }
   const m = res.data;
-  if (!(m.receiver_ids || []).includes(identity.id)) {
-    document.getElementById("decodeOutput").innerHTML = "This Locked message is not for you.";
-    return;
-  }
-
+  if (!(m.receiver_ids||[]).map(String).includes(String(identity.id))) { out.textContent = "This Locked message is not for you."; return; }
   const plain = await decryptFrom(m.sender_id, m.body);
-  if (!plain) {
-    document.getElementById("decodeOutput").innerHTML = "Cannot decrypt. Wrong identity or damaged code.";
-    return;
-  }
-
-  document.getElementById("decodeOutput").innerHTML = "<b>Decrypted:</b><br>" + esc(plain);
+  out.innerHTML = plain ? "<b>Decrypted:</b><br>" + esc(plain) : "Cannot decrypt. Wrong identity or damaged code.";
 }
-
-// ---------- HELPERS ----------
 function esc(s) {
-  return String(s || "").replace(/[&<>"']/g, "");
+  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
-
 function logout() {
-  if (confirm("Remove identity from this phone?")) {
-    localStorage.removeItem("credemIdentity");
-    location.reload();
-  }
+  if (confirm("Remove identity from this phone?")) { localStorage.removeItem("credemIdentity"); location.reload(); }
 }
-
-// Auto start
 if (identity) showApp();
 </script>
 </body>
