@@ -172,5 +172,40 @@ function logout(){
 }
 if(identity)showApp();
 </script>
-</body>
+<hr>
+<h3>WhatsApp Nonsense</h3>
+<input id="waReceiver" placeholder="Receiver ID e.g. 535" style="width:100%;padding:12px;margin:5px 0">
+<textarea id="waMessage" placeholder="Type normal message" style="width:100%;padding:12px;margin:5px 0"></textarea>
+<button onclick="makeNonsense()" style="width:100%;padding:14px">Lock and Share to WhatsApp</button>
+<textarea id="waOutput" placeholder="Nonsense will appear here" style="width:100%;padding:12px;margin:5px 0"></textarea>
+
+<h3>Decode Nonsense</h3>
+<textarea id="decodeInput" placeholder="Paste nonsense here" style="width:100%;padding:12px;margin:5px 0"></textarea>
+<button onclick="decodeNonsense()" style="width:100%;padding:14px">Decode</button>
+<p id="decodeOutput"></p>
+
+<script>
+function xorBytes(bytes,key){
+  let k=new TextEncoder().encode(key);
+  return bytes.map((b,i)=>b^k[i%k.length]);
+}
+function makeNonsense(){
+  let id=document.getElementById('waReceiver').value.trim();
+  let msg=document.getElementById('waMessage').value.trim();
+  if(!id||!msg){alert('Enter Receiver ID and message');return;}
+  let enc=xorBytes([...new TextEncoder().encode(msg)],'CREDEM-'+id);
+  let code='CREDEM::'+id+'::'+btoa(String.fromCharCode(...enc));
+  document.getElementById('waOutput').value=code;
+  window.open('https://wa.me/?text='+encodeURIComponent(code),'_blank');
+}
+function decodeNonsense(){
+  let txt=document.getElementById('decodeInput').value.trim();
+  let parts=txt.split('::');
+  if(parts[0]!=='CREDEM'){alert('Not a Credem message');return;}
+  let id=parts[1];
+  let bytes=[...atob(parts[2])].map(c=>c.charCodeAt(0));
+  let dec=xorBytes(bytes,'CREDEM-'+id);
+  document.getElementById('decodeOutput').innerText=new TextDecoder().decode(new Uint8Array(dec));
+}
+</script> </body>
 </html>
