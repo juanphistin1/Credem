@@ -246,7 +246,7 @@ async function showApp() {
 async function loadAllMessages() {
   const res = await db.from("messages")
     .select("*")
-    .or(`sender_id.eq.\( {identity.id},receiver_ids.cs.{ \){identity.id}}`)
+    .or(`sender_id.eq.\( {identity.id},receiver_ids.cs.{" \){identity.id}"}`)
     .order("created_at", { ascending: true });
 
   if (res.error) {
