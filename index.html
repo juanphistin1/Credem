@@ -354,5 +354,84 @@ if (identity) showApp();
   }, 500);
 })();
 </script>
+  <script>
+// Credem Groups + Admin
+(function(){
+  const box=document.createElement('div');
+  box.style.cssText='margin:16px 0;padding:14px;border:1px solid #ddd;border-radius:12px;';
+  box.innerHTML=`
+    <h3>Groups</h3>
+    <input id="gName" placeholder="New group name" style="width:100%;padding:12px;margin:6px 0;">
+    <button id="gCreate" style="width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:10px;">Create Group (You are Admin)</button>
+    <input id="gCode" placeholder="Join code e.g. ABC123" style="width:100%;padding:12px;margin:12px 0 6px;">
+    <button id="gJoin" style="width:100%;padding:12px;background:#25D366;color:#fff;border:0;border-radius:10px;">Join Group</button>
+    <div id="gList" style="margin-top:12px;"></div>
+    <div id="gChat" style="margin-top:12px;"></div>`;
+  setTimeout(()=>{ (document.querySelector('main')||document.body).appendChild(box); loadGroups(); },700);
+
+  const myId=()=>Number(identity.id);
+  const code=()=>Math.random().toString(36).slice(2,8).toUpperCase();
+  let current=null;
+
+  async function loadGroups(){
+    const {data:m}=await db.from('credem_group_members').select('group_id,role').eq('user_id',myId());
+    const list=document.getElementById('gList'); if(!list) return;
+    if(!m||!m.length){ list.innerHTML='No groups yet'; return; }
+    list.innerHTML='';
+    for(const row of m){
+      const {data:g}=await db.from('credem_groups').select('*').eq('id',row.group_id).single();
+      if(!g) continue;
+      const b=document.createElement('button');
+      b.textContent=g.name+' ('+row.role+') Code: '+g.invite_code;
+      b.style.cssText='width:100%;padding:12px;margin:6px 0;border-radius:10px;';
+      b.onclick=()=>openGroup(g,row.role);
+      list.appendChild(b);
+    }
+  }
+
+  async function openGroup(g,role){
+    current=g;
+    const {data:msgs}=await db.from('credem_group_messages').select('*').eq('group_id',g.id).order('created_at');
+    document.getElementById('gChat').innerHTML=`
+      <h4>${g.name} - Invite code: ${g.invite_code}</h4>
+      <div>${(msgs||[]).map(x=>'<p><b>#'+x.sender_id+':</b> '+x.body+'</p>').join('')||'No messages yet'}</div>
+      <input id="gMsg" placeholder="Group message" style="width:100%;padding:12px;margin:6px 0;">
+      <button id="gSend" style="width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:10px;">Send to Group</button>
+      <button id="gShare" style="width:100%;padding:12px;margin-top:6px;background:#25D366;color:#fff;border:0;border-radius:10px;">Share Group Invite</button>`;
+    document.getElementById('gSend').onclick=async()=>{
+      const body=document.getElementById('gMsg').value.trim(); if(!body) return;
+      await db.from('credem_group_messages').insert({group_id:g.id,sender_id:myId(),body});
+      openGroup(g,role);
+    };
+    document.getElementById('gShare').onclick=async()=>{
+      const link=location.origin+location.pathname+'?group='+g.invite_code;
+      const text='Join my Credem group "'+g.name+'" Code: '+g.invite_code+'\n'+link;
+      if(navigator.share) await navigator.share({title:'Credem Group',text,url:link});
+      else { await navigator.clipboard.writeText(text); alert('Group invite copied'); }
+    };
+  }
+
+  document.addEventListener('click',async(e)=>{
+    if(e.target.id==='gCreate'){
+      const name=document.getElementById('gName').value.trim(); if(!name) return alert('Enter group name');
+      const invite=code();
+      const {data:g,error}=await db.from('credem_groups').insert({name,admin_id:myId(),invite_code:invite}).select().single();
+      if(error) return alert(error.message);
+      await db.from('credem_group_members').insert({group_id:g.id,user_id:myId(),role:'admin'});
+      alert('Group created. Invite code: '+invite); loadGroups();
+    }
+    if(e.target.id==='gJoin'){
+      const c=document.getElementById('gCode').value.trim().toUpperCase(); if(!c) return;
+      const {data:g}=await db.from('credem_groups').select('*').eq('invite_code',c).single();
+      if(!g) return alert('Group not found');
+      await db.from('credem_group_members').insert({group_id:g.id,user_id:myId(),role:'member'});
+      alert('Joined '+g.name); loadGroups();
+    }
+  });
+
+  const gc=new URLSearchParams(location.search).get('group');
+  if(gc) setTimeout(()=>{ const i=document.getElementById('gCode'); if(i) i.value=gc; },900);
+})();
+</script>
 </body>
 </html>
