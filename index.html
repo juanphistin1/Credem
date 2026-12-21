@@ -799,5 +799,37 @@ doEnc.onclick=async()=>{if(!encText.value||!encKey.value)return alert('Type mess
 doDec.onclick=async()=>{try{let code=decCode.value.trim().toUpperCase();if(!/^S[0-9A-Z]+X[0-9A-Z]{6}$/.test(code)){decOut.value='';alert('Wrong key or code');return}let datas=await relayGet(code);if(!datas.length){let id=parseInt(code.slice(1).split('X')[0],36),r=await db.from('messages').select('*').eq('id',id).single();if(r.data)datas=[r.data.body]}for(let data of datas){try{if(!data.startsWith('ENC:'))continue;let p=data.slice(4).split('.'),k=await encKeyFn(decKey.value.trim().toLowerCase(),ub64(p[0])),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(p[1])},k,ub64(p[2]));let txt=new TextDecoder().decode(d),o;try{o=JSON.parse(txt)}catch(_){o={t:txt}}if(!o.c||o.c!==code.split('X')[1])continue;if(o.exp&&Date.now()>o.exp){decOut.value='This message don expire';return}decOut.value=o.t;return}catch(e){}}decOut.value='';alert('Wrong key or code')}catch(e){decOut.value='';alert('Wrong key or code')}}; </script><script> let q=new URLSearchParams(location.search).get('code');if(q){decCode.value=q.toUpperCase();encBox.style.display='block';}let shBtn=document.createElement('button');shBtn.textContent='💬 Share Code';shBtn.style.cssText='width:100%;padding:10px;margin-top:8px;border-radius:10px;background:#25D366;color:#fff;border:0;font-weight:bold';encOut.after(shBtn);
 shBtn.onclick=()=>{let c=encOut.value.trim();if(!c){alert('Encode first');return}let link=location.origin+location.pathname+'?code='+c;let txt='🔐 I sent you a secret message on Credem\nCode: '+c+'\nOpen: '+link+'\nEnter our secret key to decode';window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')};
 </script>
+  <script>
+(function(){
+ const bell=document.createElement('button');
+ bell.innerHTML='🔔<span id="notifBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:red;color:#fff;border-radius:50%;min-width:18px;height:18px;font-size:11px;line-height:18px;text-align:center;padding:0 3px"></span>';
+ bell.style.cssText='position:fixed;top:14px;right:14px;z-index:99999;width:42px;height:42px;border-radius:50%;border:0;background:#222;font-size:20px;cursor:pointer';
+ const panel=document.createElement('div');
+ panel.style.cssText='display:none;position:fixed;top:64px;right:14px;z-index:99999;width:min(330px,90vw);max-height:65vh;overflow:auto;background:#1c1c1c;color:#fff;border:1px solid #444;border-radius:14px;padding:12px;box-shadow:0 10px 30px #0008';
+ document.body.append(bell,panel);
+ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function load(){
+  try{
+   if(typeof db==='undefined'||typeof identity==='undefined'||!identity?.id)return;
+   const {data,error}=await db.from('notifications').select('*').eq('user_id',String(identity.id)).order('created_at',{ascending:false}).limit(30);
+   if(error)throw error;
+   const unread=(data||[]).filter(n=>!n.is_read).length;
+   const badge=document.getElementById('notifBadge');
+   badge.textContent=unread>99?'99+':unread;
+   badge.style.display=unread?'block':'none';
+   panel.innerHTML='<b>Notifications</b>'+((data||[]).length?data.map(n=>`<div style="padding:10px 2px;border-bottom:1px solid #333;opacity:${n.is_read?.65:1}"><b>${esc(n.title)}</b><div style="font-size:13px;color:#ccc">${esc(n.body)}</div><small style="color:#888">${new Date(n.created_at).toLocaleString()}</small></div>`).join(''):'<p style="color:#aaa">No notifications yet</p>');
+  }catch(e){console.log('notifications',e)}
+ }
+ bell.onclick=async()=>{
+  panel.style.display=panel.style.display==='none'?'block':'none';
+  if(panel.style.display==='block'){
+   await load();
+   await db.from('notifications').update({is_read:true}).eq('user_id',String(identity.id)).eq('is_read',false);
+   setTimeout(load,300);
+  }
+ };
+ load(); setInterval(load,10000);
+})();
+</script>                                                                                                                                              </script>
 </body>
 </html>
