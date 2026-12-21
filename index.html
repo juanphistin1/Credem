@@ -485,11 +485,11 @@ if (identity) showApp();
 (function(){
   const box=document.createElement('div');
   box.style.cssText='margin:16px 0;padding:14px;border:1px solid #ddd;border-radius:12px;';
-  box.innerHTML='<h3>Join Requests (Admin)</h3><div id="reqList">Loading...</div><button id="reqRefresh" style="width:100%;padding:12px;margin-top:8px;">Refresh Requests</button>';
+  box.innerHTML='<h3>Join Requests (Admin)</h3><div id="joinReqList">Loading...</div><button id="reqRefresh" style="width:100%;padding:12px;margin-top:8px;">Refresh Requests</button>';
   setTimeout(()=>{ (document.querySelector('main')||document.body).appendChild(box); loadReq(); },900);
 
   async function loadReq(){
-    const list=document.getElementById('reqList'); if(!list) return;
+    const list=document.getElementById('joinReqList'); if(!list) return;
     const {data:groups}=await db.from('credem_groups').select('*').eq('admin_id',Number(identity.id));
     if(!groups||!groups.length){ list.innerHTML='You are not admin of any group'; return; }
     list.innerHTML='';
