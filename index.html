@@ -55,15 +55,31 @@ a{color:#22c55e}
 <p class="small">You are</p>
 <div id="myId" class="id"></div>
 <button class="dark" onclick="logout()">Remove identity from this phone</button>
+<div style="display:flex;gap:8px;margin:14px 0">
+<button style="flex:1;padding:10px 2px;font-size:14px" onclick="showTab('tabDashboard')">Dashboard</button>
+<button style="flex:1;padding:10px 2px;font-size:14px" onclick="showTab('tabChats')">Chats</button>
+<button style="flex:1;padding:10px 2px;font-size:14px" onclick="showTab('tabLock')">Lock</button>
+<button style="flex:1;padding:10px 2px;font-size:14px" onclick="showTab('tabDecode')">Decode</button>
+</div>
 <div id="listView">
-<h2>Chats</h2>
+<div id="tabDashboard">
+<h2>Dashboard</h2>
+<p id="dashName" class="small"></p>
+<p class="small">Coins: <b id="dashCoins">0</b></p>
+<p class="small">Invite friends to earn coins.</p>
+</div>
+<div id="tabChats" class="hidden"><h2>Chats</h2>
 <div id="chatList">Loading...</div>
+<h3>Chat Requests</h3><div id="reqList">Loading...</div>
+<h3>Members</h3><div id="memberList">Loading...</div>
+<h3>Groups</h3><div id="groupList">Loading...</div>
 <hr>
 <h3>Start new chat</h3>
 <input id="newReceiver" placeholder="Receiver ID, example 525">
 <button onclick="startChat()">Open Chat</button>
 <hr>
-<h3>WhatsApp Nonsense</h3>
+</div>
+<div id="tabLock" class="hidden"><h3>Seal For WhatsApp</h3>
 <p class="small">Encrypt, save in database, get short code to share</p>
 <input id="waReceiver" placeholder="Receiver ID e.g. 525">
 <textarea id="waMessage" rows="3" placeholder="Type normal message"></textarea>
@@ -71,7 +87,8 @@ a{color:#22c55e}
 <textarea id="waOutput" rows="2" placeholder="Short code appears here" readonly></textarea>
 <button class="dark" onclick="copyCode()">Copy Code</button>
 <hr>
-<h3>Paste Nonsense Code</h3>
+</div>
+<div id="tabDecode" class="hidden"><h3>Open Sealed Message Code</h3>
 <textarea id="decodeInput" rows="2" placeholder="Paste the short code here"></textarea>
 <button onclick="decodeNonsense()">Fetch & Decrypt</button>
 <div id="decodeOutput" class="locked"></div>
@@ -86,9 +103,10 @@ a{color:#22c55e}
 <button onclick="sendInChat()">Lock & Send</button>
 </div>
 </div>
-<p class="small" style="margin-top:20px">Juan Phistino Concepts</p>
+<p class="small" style="text-align:center;opacity:.6;margin-top:16px">A Juan Phistino Concept</p>
 </div>
 <script>
+  function showTab(id){['tabDashboard','tabChats','tabLock','tabDecode'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));}
 const SUPABASE_URL = "https://dsuvbhofmgeumiyhycgb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tQ7FDEvN-hlCRchgyIfVfA_E4aZpqVk";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -209,7 +227,7 @@ function startChat() {
 }
 function openChat(pid) {
   currentChat = String(pid);
-  document.getElementById("listView").classList.add("hidden");
+  document.getElementById("tabChats").classList.add("hidden");
   document.getElementById("chatView").classList.remove("hidden");
   document.getElementById("chatTitle").textContent = "Chat with #" + pid;
   renderChatMessages();
@@ -217,7 +235,7 @@ function openChat(pid) {
 function showList() {
   currentChat = null;
   document.getElementById("chatView").classList.add("hidden");
-  document.getElementById("listView").classList.remove("hidden");
+  document.getElementById("tabChats").classList.remove("hidden");
   renderChatList();
 }
 async function renderChatMessages() {
@@ -273,7 +291,7 @@ async function makeNonsense() {
   catch(e) { alert(e.message); return; }
   const res = await db.from("messages").insert({ sender_id: identity.id, receiver_ids:[receiver], body:cipher, is_individual:true }).select("id").single();
   if (res.error) { alert("Save failed: " + res.error.message); return; }
-  document.getElementById("waOutput").value = "C" + res.data.id.toString(36).toUpperCase() + "X" + Math.random().toString(36).slice(2,6).toUpperCase();
+  document.getElementById("waOutput").value = "C" + res.data.id.toString(36).toUpperCase() + "X" + Math.random().toString(36).slice(2,8).toUpperCase();
   alert("Short code ready. Copy it and share on WhatsApp.");
 }
 function copyCode() {
@@ -374,8 +392,7 @@ if (identity) showApp();
   let current=null;
 
   async function loadGroups(){
-    const {data:m}=await db.from('credem_group_members').select('group_id,role').eq('user_id',myId());.eq('user_id',myId()).eq('status','approved');
-    const list=document.getElementById('gList'); if(!list) return;
+const {data:m}=await db.from('credem_group_members').select('group_id,role').eq('user_id',myId()).eq('status','approved');    const list=document.getElementById('gList'); if(!list) return;
     if(!m||!m.length){ list.innerHTML='No groups yet'; return; }
     list.innerHTML='';
     for(const row of m){
@@ -394,14 +411,12 @@ if (identity) showApp();
     const {data:msgs}=await db.from('credem_group_messages').select('*').eq('group_id',g.id).order('created_at');
     document.getElementById('gChat').innerHTML=`
       <h4>${g.name} - Invite code: ${g.invite_code}</h4>
-      <div>${(msgs||[]).map(x=>'<p><b>#'+x.sender_id+':</b> '+x.body+'</p>').join('')||'No messages yet'}</div>
-      <input id="gMsg" placeholder="Group message" style="width:100%;padding:12px;margin:6px 0;">
+<div>${(msgs||[]).map(x=>'<p><b>#'+x.user_id+':</b> '+x.message+'</p>').join('')||'No messages yet'}</div>      <input id="gMsg" placeholder="Group message" style="width:100%;padding:12px;margin:6px 0;">
       <button id="gSend" style="width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:10px;">Send to Group</button>
       <button id="gShare" style="width:100%;padding:12px;margin-top:6px;background:#25D366;color:#fff;border:0;border-radius:10px;">Share Group Invite</button>`;
     document.getElementById('gSend').onclick=async()=>{
       const body=document.getElementById('gMsg').value.trim(); if(!body) return;
-      await db.from('credem_group_messages').insert({group_id:g.id,sender_id:myId(),body});
-      openGroup(g,role);
+await db.from('credem_group_messages').insert({group_id:g.id,user_id:Number(myId()),message:body});      openGroup(g,role);
     };
     document.getElementById('gShare').onclick=async()=>{
       const link=location.origin+location.pathname+'?group='+g.invite_code;
@@ -442,7 +457,8 @@ if (identity) showApp();
     <h3>My Profile</h3>
     <p>You are <b>#${identity.id}</b></p>
     <p>Passkey / Identity backup:</p>
-    <textarea id="myPass" readonly style="width:100%;height:110px;padding:10px;">${JSON.stringify(identity)}</textarea>
+    <textarea id="myPass" readonly style="display:none;width:100%;height:110px;padding:10px;">${JSON.stringify(identity)}</textarea>
+    <button onclick="const p=document.getElementById('myPass');p.style.display=p.style.display=='none'?'block':'none'" style="width:100%;padding:12px;margin-top:8px">Show / Hide Passkey</button>
     <button id="copyPass" style="width:100%;padding:12px;margin-top:8px;background:#111;color:#fff;border:0;border-radius:10px;">Copy My Passkey</button>
     <button id="savePass" style="width:100%;padding:12px;margin-top:8px;background:#25D366;color:#fff;border:0;border-radius:10px;">Save Passkey File</button>
     <p style="color:red;">Never share this. Anyone with it can become you.</p>`;
@@ -466,11 +482,11 @@ if (identity) showApp();
 (function(){
   const box=document.createElement('div');
   box.style.cssText='margin:16px 0;padding:14px;border:1px solid #ddd;border-radius:12px;';
-  box.innerHTML='<h3>Join Requests (Admin)</h3><div id="reqList">Loading...</div><button id="reqRefresh" style="width:100%;padding:12px;margin-top:8px;">Refresh Requests</button>';
+  box.innerHTML='<h3>Join Requests (Admin)</h3><div id="joinReqList">Loading...</div><button id="reqRefresh" style="width:100%;padding:12px;margin-top:8px;">Refresh Requests</button>';
   setTimeout(()=>{ (document.querySelector('main')||document.body).appendChild(box); loadReq(); },900);
 
   async function loadReq(){
-    const list=document.getElementById('reqList'); if(!list) return;
+    const list=document.getElementById('joinReqList'); if(!list) return;
     const {data:groups}=await db.from('credem_groups').select('*').eq('admin_id',Number(identity.id));
     if(!groups||!groups.length){ list.innerHTML='You are not admin of any group'; return; }
     list.innerHTML='';
@@ -756,6 +772,92 @@ if (identity) showApp();
     }
   });
 })();
-                               </script>
-</body>
+    async function loadSections(){
+let me=(typeof identity!=='undefined'&&identity?identity.id:(document.body.innerText.match(/#(\d+)/)||[])[1]);
+let {data:ms}=await db.from('credem_private_messages').select('sender_id,receiver_id').or(`sender_id.eq.${me},receiver_id.eq.${me}`);
+let sent=new Set((ms||[]).filter(x=>x.sender_id==me).map(x=>x.receiver_id));
+let req=[...new Set((ms||[]).filter(x=>x.receiver_id==me&&!sent.has(x.sender_id)).map(x=>x.sender_id))];
+reqList.innerHTML=req.length?req.map(id=>`<div class="chatItem" onclick="openChat(${id})">#${id} wants to chat</div>`).join(''):'No requests';
+let r=await db.from('identities').select('public_id').neq('public_id',String(me));
+memberList.innerHTML=r.error?('Error: '+r.error.message):((r.data||[]).map(m=>`<div class="chatItem" onclick="openChat(${m.public_id})">Member #${m.public_id}</div>`).join('')||'No members');
+    let g=await db.from('credem_groups').select('*');
+groupList.innerHTML=g.error?('Error: '+g.error.message):((g.data||[]).map(x=>`<div class="chatItem" onclick="openGroupChat(${x.id})">${x.name}</div>`).join('')||'No groups');}
+window.openGroupChat=function(id){let s=[...document.querySelectorAll('select')].find(x=>[...x.options].some(o=>o.value==id||o.text=='Monk'));if(s){s.scrollIntoView({behavior:'smooth'});}};
+setInterval(()=>{if(!tabChats.classList.contains('hidden'))loadSections()},15000);
+    loadSections();
+    let lastAct=Date.now();['touchstart','scroll','keydown'].forEach(e=>addEventListener(e,()=>lastAct=Date.now(),{passive:true}));setInterval(()=>{if(document.hidden||Date.now()-lastAct<8000||['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;document.querySelectorAll('button').forEach(b=>{if(b.textContent.trim().startsWith('Refresh')){b.style.display='none';let s=b.parentElement;if(s)s.style.minHeight=s.offsetHeight+'px';b.click()}})},15000);
+     let encBtn=document.createElement('button');encBtn.textContent='🔐 Encode';encBtn.style.cssText='position:fixed;bottom:85px;right:15px;z-index:9999;width:auto;padding:12px 16px;border-radius:25px;background:#22c55e;color:#04120a';document.body.appendChild(encBtn);
+let encBox=document.createElement('div');encBox.style.cssText='display:none;position:fixed;inset:0;z-index:10000;background:#0b0f14;color:#fff;padding:20px;overflow:auto';encBox.innerHTML=`<button id="encClose" style="float:right;width:auto;background:none;color:#fff;font-size:22px">✕</button><h2>🔐 Encoded Message</h2><p>For stranger. Receiver need short code + key.</p><h3>Encode</h3><textarea id="encText" placeholder="Type message, e fit long"></textarea><input id="encKey" placeholder="Key e.g. mango6"><div style="margin:8px 0">Expire after <input id="expNum" type="number" min="0" placeholder="Never" style="width:80px"> <select id="expUnit"><option value="60000">Minutes</option><option value="3600000" selected>Hours</option><option value="86400000">Days</option></select></div><button id="doEnc">Encode & Get Short Code</button><textarea id="encOut" placeholder="Short code go show here" readonly></textarea><button id="copyEnc" class="dark">Copy Short Code</button><hr><h3>Decode</h3><input id="decCode" placeholder="Paste short code"><input id="decKey" placeholder="Enter key"><button id="doDec">Decode</button><textarea id="decOut" placeholder="Original message go show here" readonly></textarea>`;document.body.appendChild(encBox);
+encBtn.onclick=()=>encBox.style.display='block';encClose.onclick=()=>encBox.style.display='none';
+async function encKeyFn(p,s){let m=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:100000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+let b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let RELAYS=['wss://relay.damus.io','wss://nos.lol','wss://relay.nostr.band'];
+async function loadNostr(){if(window.NostrTools)return;await new Promise((res,rej)=>{let s=document.createElement('script');s.src='https://unpkg.com/nostr-tools@2.7.2/lib/nostr.bundle.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function relayPub(code,data){await loadNostr();let sk=NostrTools.generateSecretKey();let ev=NostrTools.finalizeEvent({kind:30078,created_at:Math.floor(Date.now()/1000),tags:[['d',code]],content:data},sk);await Promise.allSettled(RELAYS.map(u=>new Promise(res=>{let ws=new WebSocket(u),t=setTimeout(()=>{try{ws.close()}catch(e){}res()},4000);ws.onopen=()=>ws.send(JSON.stringify(['EVENT',ev]));ws.onmessage=m=>{if(String(m.data).includes('"OK"')){clearTimeout(t);ws.close();res()}};ws.onerror=()=>{clearTimeout(t);res()}})))}
+async function relayGet(code){let found=[];await Promise.allSettled(RELAYS.map(u=>new Promise(res=>{let ws=new WebSocket(u),sub='c'+Math.random().toString(36).slice(2,8),t=setTimeout(()=>{try{ws.close()}catch(e){}res()},5000);ws.onopen=()=>ws.send(JSON.stringify(['REQ',sub,{kinds:[30078],'#d':[code]}]));ws.onmessage=m=>{try{let x=JSON.parse(m.data);if(x[0]=='EVENT'&&x[2]&&x[2].content)found.push(x[2].content);if(x[0]=='EOSE'){clearTimeout(t);ws.close();res()}}catch(e){}};ws.onerror=()=>{clearTimeout(t);res()}})));return [...new Set(found)]}
+doEnc.onclick=async()=>{if(!encText.value||!encKey.value)return alert('Type message and key');let suf=Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'0');let s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await encKeyFn(encKey.value.trim().toLowerCase(),s),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({t:encText.value,c:suf,exp:(+expNum.value>0?Date.now()+ +expNum.value* +expUnit.value:0)})));let data='ENC:'+b64(s)+'.'+b64(iv)+'.'+b64(c);let r=await db.from('messages').insert({sender_id:(typeof identity!=='undefined'&&identity?identity.id:'stranger'),receiver_ids:['stranger'],body:data,is_individual:true}).select('id').single();if(r.error)return alert(r.error.message);let code='S'+r.data.id.toString(36).toUpperCase()+'X'+suf;encOut.value='Sending to relays...';try{await relayPub(code,data)}catch(e){console.log(e)}encOut.value=code;alert('Short code ready. Give receiver code + key separate.')};copyEnc.onclick=()=>{navigator.clipboard.writeText(encOut.value);alert('Copied')};
+doDec.onclick=async()=>{try{let code=decCode.value.trim().toUpperCase();if(!/^S[0-9A-Z]+X[0-9A-Z]{6}$/.test(code)){decOut.value='';alert('Wrong key or code');return}let datas=await relayGet(code);if(!datas.length){let id=parseInt(code.slice(1).split('X')[0],36),r=await db.from('messages').select('*').eq('id',id).single();if(r.data)datas=[r.data.body]}for(let data of datas){try{if(!data.startsWith('ENC:'))continue;let p=data.slice(4).split('.'),k=await encKeyFn(decKey.value.trim().toLowerCase(),ub64(p[0])),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(p[1])},k,ub64(p[2]));let txt=new TextDecoder().decode(d),o;try{o=JSON.parse(txt)}catch(_){o={t:txt}}if(!o.c||o.c!==code.split('X')[1])continue;if(o.exp&&Date.now()>o.exp){decOut.value='This message don expire';return}decOut.value=o.t;return}catch(e){}}decOut.value='';alert('Wrong key or code')}catch(e){decOut.value='';alert('Wrong key or code')}}; </script><script> let q=new URLSearchParams(location.search).get('code');if(q){decCode.value=q.toUpperCase();encBox.style.display='block';}let shBtn=document.createElement('button');shBtn.textContent='💬 Share Code';shBtn.style.cssText='width:100%;padding:10px;margin-top:8px;border-radius:10px;background:#25D366;color:#fff;border:0;font-weight:bold';encOut.after(shBtn);
+shBtn.onclick=()=>{let c=encOut.value.trim();if(!c){alert('Encode first');return}let link=location.origin+location.pathname+'?code='+c;let txt='🔐 I sent you a secret message on Credem\nCode: '+c+'\nOpen: '+link+'\nEnter our secret key to decode';window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')};
+</script>
+  <script>
+(function(){
+ const bell=document.createElement('button');
+ bell.innerHTML='🔔<span id="notifBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:red;color:#fff;border-radius:50%;min-width:18px;height:18px;font-size:11px;line-height:18px;text-align:center;padding:0 3px"></span>';
+ bell.style.cssText='position:fixed;top:14px;right:14px;z-index:99999;width:42px;height:42px;border-radius:50%;border:0;background:#222;font-size:20px;cursor:pointer';
+ const panel=document.createElement('div');
+ panel.style.cssText='display:none;position:fixed;top:64px;right:14px;z-index:99999;width:min(330px,90vw);max-height:65vh;overflow:auto;background:#1c1c1c;color:#fff;border:1px solid #444;border-radius:14px;padding:12px;box-shadow:0 10px 30px #0008';
+ document.body.append(bell,panel);
+ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function load(){
+  try{
+   if(typeof db==='undefined'||typeof identity==='undefined'||!identity?.id)return;
+   const {data,error}=await db.from('notifications').select('*').eq('user_id',String(identity.id)).order('created_at',{ascending:false}).limit(30);
+   if(error)throw error;
+   const unread=(data||[]).filter(n=>!n.is_read).length;
+   const badge=document.getElementById('notifBadge');
+   badge.textContent=unread>99?'99+':unread;
+   badge.style.display=unread?'block':'none';
+   panel.innerHTML='<b>Notifications</b>'+((data||[]).length?data.map(n=>`<div style="padding:10px 2px;border-bottom:1px solid #333;opacity:${n.is_read?.65:1}"><b>${esc(n.title)}</b><div style="font-size:13px;color:#ccc">${esc(n.body)}</div><small style="color:#888">${new Date(n.created_at).toLocaleString()}</small></div>`).join(''):'<p style="color:#aaa">No notifications yet</p>');
+  }catch(e){console.log('notifications',e)}
+ }
+ bell.onclick=async()=>{
+  panel.style.display=panel.style.display==='none'?'block':'none';
+  if(panel.style.display==='block'){
+   await load();
+   await db.from('notifications').update({is_read:true}).eq('user_id',String(identity.id)).eq('is_read',false);
+   setTimeout(load,300);
+  }
+ };
+ load(); setInterval(load,10000);
+})();
+</script>                                                                                                                                              </script>
+<script>
+(function(){
+ let prev=null,ctx=null;
+ addEventListener('pointerdown',()=>{try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}},{once:true});
+ function beep(){
+  try{
+   ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+   [880,1175].forEach((f,i)=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.value=f;o.connect(g);g.connect(ctx.destination);
+    g.gain.setValueAtTime(.15,ctx.currentTime+i*.18);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.18+.16);
+    o.start(ctx.currentTime+i*.18);o.stop(ctx.currentTime+i*.18+.17);
+   });
+  }catch(e){}
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+ }
+ async function check(){
+  try{
+   if(typeof db==='undefined'||typeof identity==='undefined'||!identity?.id)return;
+   const {count,error}=await db.from('notifications').select('*',{count:'exact',head:true}).eq('user_id',String(identity.id)).eq('is_read',false);
+   if(error)return;
+   if(prev!==null&&count>prev)beep();
+   prev=count;
+  }catch(e){}
+ }
+ check();setInterval(check,5000);
+})();
+      </script></body>
 </html>
