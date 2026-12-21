@@ -831,5 +831,33 @@ shBtn.onclick=()=>{let c=encOut.value.trim();if(!c){alert('Encode first');return
  load(); setInterval(load,10000);
 })();
 </script>                                                                                                                                              </script>
-</body>
+<script>
+(function(){
+ let prev=null,ctx=null;
+ addEventListener('pointerdown',()=>{try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}},{once:true});
+ function beep(){
+  try{
+   ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+   [880,1175].forEach((f,i)=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.value=f;o.connect(g);g.connect(ctx.destination);
+    g.gain.setValueAtTime(.15,ctx.currentTime+i*.18);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.18+.16);
+    o.start(ctx.currentTime+i*.18);o.stop(ctx.currentTime+i*.18+.17);
+   });
+  }catch(e){}
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+ }
+ async function check(){
+  try{
+   if(typeof db==='undefined'||typeof identity==='undefined'||!identity?.id)return;
+   const {count,error}=await db.from('notifications').select('*',{count:'exact',head:true}).eq('user_id',String(identity.id)).eq('is_read',false);
+   if(error)return;
+   if(prev!==null&&count>prev)beep();
+   prev=count;
+  }catch(e){}
+ }
+ check();setInterval(check,5000);
+})();
+      </script></body>
 </html>
