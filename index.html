@@ -392,8 +392,7 @@ if (identity) showApp();
   let current=null;
 
   async function loadGroups(){
-    const {data:m}=await db.from('credem_group_members').select('group_id,role').eq('user_id',myId());.eq('user_id',myId()).eq('status','approved');
-    const list=document.getElementById('gList'); if(!list) return;
+const {data:m}=await db.from('credem_group_members').select('group_id,role').eq('user_id',myId()).eq('status','approved');    const list=document.getElementById('gList'); if(!list) return;
     if(!m||!m.length){ list.innerHTML='No groups yet'; return; }
     list.innerHTML='';
     for(const row of m){
