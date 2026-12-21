@@ -785,7 +785,7 @@ let r=await db.from('identities').select('public_id').neq('public_id',String(me)
 memberList.innerHTML=r.error?('Error: '+r.error.message):((r.data||[]).map(m=>`<div class="chatItem" onclick="openChat(${m.public_id})">Member #${m.public_id}</div>`).join('')||'No members');
     let g=await db.from('credem_groups').select('*');
 groupList.innerHTML=g.error?('Error: '+g.error.message):((g.data||[]).map(x=>`<div class="chatItem" onclick="openGroupChat(${x.id})">${x.name}</div>`).join('')||'No groups');}
-window.openGroupChat=function(id){let s=document.querySelector('select');if(s){s.value=id;s.dispatchEvent(new Event('change'));s.scrollIntoView({behavior:'smooth'});}};
+window.openGroupChat=function(id){let s=[...document.querySelectorAll('select')].find(x=>[...x.options].some(o=>o.value==id||o.text=='Monk'));if(s){s.scrollIntoView({behavior:'smooth'});}};
 setInterval(()=>{if(!tabChats.classList.contains('hidden'))loadSections()},15000);
     loadSections();
     let lastAct=Date.now();['touchstart','scroll','keydown'].forEach(e=>addEventListener(e,()=>lastAct=Date.now(),{passive:true}));setInterval(()=>{if(document.hidden||Date.now()-lastAct<8000||['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;document.querySelectorAll('button').forEach(b=>{if(b.textContent.trim().startsWith('Refresh')){b.style.display='none';let s=b.parentElement;if(s)s.style.minHeight=s.offsetHeight+'px';b.click()}})},15000);
