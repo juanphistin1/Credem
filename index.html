@@ -781,9 +781,7 @@ let {data:ms}=await db.from('credem_private_messages').select('sender_id,receive
 let sent=new Set((ms||[]).filter(x=>x.sender_id==me).map(x=>x.receiver_id));
 let req=[...new Set((ms||[]).filter(x=>x.receiver_id==me&&!sent.has(x.sender_id)).map(x=>x.sender_id))];
 reqList.innerHTML=req.length?req.map(id=>`<div class="chatItem" onclick="openChat(${id})">#${id} wants to chat</div>`).join(''):'No requests';
-let {data:mem}=await db.from('identities').select('*').neq('id',me);
-memberList.innerHTML=(mem||[]).map(m=>`<div class="chatItem" onclick="openChat(${m.id})">${m.name||''} #${m.id}</div>`).join('')||'No members';
-let {data:gr}=await db.from('credem_groups').select('*');
+let {data:mem,[STRIPPED] db.from('identities').select('id,name').neq('id',me);memberList.innerHTML=memErr?('Error: '+memErr.message):((mem||[]).map(m=>`<div class="chatItem" onclick="openChat(${m.id})">${m.name||''} #${m.id}</div>`).join('')||'No members');let {data:gr}=await db.from('credem_groups').select('*');
 groupList.innerHTML=(gr||[]).map(g=>`<div class="chatItem" onclick="window.openGroupChat?openGroupChat(${g.id}):alert('${g.name}')">${g.name}</div>`).join('')||'No groups';
 }
 setInterval(()=>{if(!tabChats.classList.contains('hidden'))loadSections()},15000);
