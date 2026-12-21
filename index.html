@@ -776,7 +776,7 @@ if (identity) showApp();
   });
 })();
     async function loadSections(){
-let me=getMyId();
+let me=(typeof identity!=='undefined'&&identity?identity.id:(document.body.innerText.match(/#(\d+)/)||[])[1]);
 let {data:ms}=await db.from('credem_private_messages').select('sender_id,receiver_id').or(`sender_id.eq.${me},receiver_id.eq.${me}`);
 let sent=new Set((ms||[]).filter(x=>x.sender_id==me).map(x=>x.receiver_id));
 let req=[...new Set((ms||[]).filter(x=>x.receiver_id==me&&!sent.has(x.sender_id)).map(x=>x.sender_id))];
