@@ -411,14 +411,12 @@ const {data:m}=await db.from('credem_group_members').select('group_id,role').eq(
     const {data:msgs}=await db.from('credem_group_messages').select('*').eq('group_id',g.id).order('created_at');
     document.getElementById('gChat').innerHTML=`
       <h4>${g.name} - Invite code: ${g.invite_code}</h4>
-      <div>${(msgs||[]).map(x=>'<p><b>#'+x.sender_id+':</b> '+x.body+'</p>').join('')||'No messages yet'}</div>
-      <input id="gMsg" placeholder="Group message" style="width:100%;padding:12px;margin:6px 0;">
+<div>${(msgs||[]).map(x=>'<p><b>#'+x.user_id+':</b> '+x.message+'</p>').join('')||'No messages yet'}</div>      <input id="gMsg" placeholder="Group message" style="width:100%;padding:12px;margin:6px 0;">
       <button id="gSend" style="width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:10px;">Send to Group</button>
       <button id="gShare" style="width:100%;padding:12px;margin-top:6px;background:#25D366;color:#fff;border:0;border-radius:10px;">Share Group Invite</button>`;
     document.getElementById('gSend').onclick=async()=>{
       const body=document.getElementById('gMsg').value.trim(); if(!body) return;
-      await db.from('credem_group_messages').insert({group_id:g.id,sender_id:myId(),body});
-      openGroup(g,role);
+await db.from('credem_group_messages').insert({group_id:g.id,user_id:Number(myId()),message:body});      openGroup(g,role);
     };
     document.getElementById('gShare').onclick=async()=>{
       const link=location.origin+location.pathname+'?group='+g.invite_code;
