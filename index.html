@@ -910,6 +910,6 @@ document.addEventListener('click',e=>{
   if(box)box.scrollIntoView({block:'center'});
  },t));
 },true);
-     document.addEventListener('visibilitychange',()=>{document.body.style.filter=document.hidden?'blur(18px)':''});window.addEventListener('pagehide',()=>document.body.style.filter='blur(18px)');window.addEventListener('pageshow',()=>document.body.style.filter='');                                                                                                                                           
+     document.addEventListener('visibilitychange',()=>{document.body.style.filter=document.hidden?'blur(18px)':''});window.addEventListener('pagehide',()=>document.body.style.filter='blur(18px)');window.addEventListener('pageshow',()=>document.body.style.filter=''); window.addEventListener('blur',()=>document.body.style.filter='blur(18px)');window.addEventListener('focus',()=>document.body.style.filter='');                                                                                                                                          
                                                                                                                                               </script></body>
 </html>
