@@ -411,6 +411,10 @@ async function openGroup(g,role){
     current=g;
     const isAdmin = role==='admin' || Number(g.admin_id)===Number(myId());
   const {data:msgs}=await db.from('credem_group_messages').select('*').eq('group_id',g.id).is('archived_at',null).order('created_at');    document.getElementById('gChat').innerHTML=`
+    const _ids=(msgs||[]).map(m=>m.id);
+  if(_ids.length)await db.from('credem_group_message_reads').upsert(_ids.map(id=>({message_id:id,user_id:String(myId())})),{onConflict:'message_id,user_id',ignoreDuplicates:true});
+  const {data:reads}=_ids.length?await db.from('credem_group_message_reads').select('*').in('message_id',_ids):{data:[]};
+  window.showSeen=id=>{const l=(reads||[]).filter(r=>r.message_id==id);alert(l.length?'Seen by:\n'+l.map(r=>'#'+r.user_id).join('\n'):'No one yet');};
       <h4>${g.name} - Invite code: ${g.invite_code}</h4>
 <div>${(msgs||[]).map(x=> x.deleted_at ? '<p><i>🚫 Message deleted by admin</i></p>' : '<p><b>#'+x.user_id+':</b> '+x.message+(isAdmin?' <button data-del="'+x.id+'" style="color:red;border:0;background:none;">Delete</button>':'')+'</p>').join('')||'No messages yet'}</div>
       <input id="gMsg" placeholder="Group message" style="width:100%;padding:12px;margin:6px 0;">
@@ -422,7 +426,7 @@ async function openGroup(g,role){
       openGroup(g,role);
     });
     if(isAdmin)document.querySelector('#gArchive').onclick=async()=>{if(!confirm('Archive messages older than 24 hours?'))return;const cut=new Date(Date.now()-86400000).toISOString();const{error}=await db.from('credem_group_messages').update({archived_at:new Date().toISOString()}).eq('group_id',g.id).is('archived_at',null).lt('created_at',cut);if(error)return alert(error.message);alert('Archived');openGroup(g,role);};
-    document.getElementById('gSend').onclick=async()=>{
+  (msgs||[]).forEach((x,i)=>{if(x.deleted_at||!(x.user_id==myId()||isAdmin))return;const el=document.getElementById('gChat').children[1].children[i];if(!el)return;const c=(reads||[]).filter(r=>r.message_id==x.id&&r.user_id!=x.user_id).length;const b=document.createElement('button');b.textContent='👁 Seen by '+c;b.style.cssText='display:block;margin-top:4px;background:none;border:0;color:#555;font-size:12px;padding:0;';b.onclick=()=>showSeen(x.id);el.appendChild(b);});  document.getElementById('gSend').onclick=async()=>{
       const body=document.getElementById('gMsg').value.trim(); if(!body) return;
       await db.from('credem_group_messages').insert({group_id:g.id,user_id:Number(myId()),message:body});
       openGroup(g,role);
