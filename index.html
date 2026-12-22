@@ -410,18 +410,18 @@ const {data:m}=await db.from('credem_group_members').select('group_id,role').eq(
 async function openGroup(g,role){
     current=g;
     const isAdmin = role==='admin' || Number(g.admin_id)===Number(myId());
-    const {data:msgs}=await db.from('credem_group_messages').select('*').eq('group_id',g.id).is('archived_at',null).order('created_at');
-    document.getElementById('gChat').innerHTML=`
+  const {data:msgs}=await db.from('credem_group_messages').select('*').eq('group_id',g.id).is('archived_at',null).order('created_at');    document.getElementById('gChat').innerHTML=`
       <h4>${g.name} - Invite code: ${g.invite_code}</h4>
 <div>${(msgs||[]).map(x=> x.deleted_at ? '<p><i>🚫 Message deleted by admin</i></p>' : '<p><b>#'+x.user_id+':</b> '+x.message+(isAdmin?' <button data-del="'+x.id+'" style="color:red;border:0;background:none;">Delete</button>':'')+'</p>').join('')||'No messages yet'}</div>
       <input id="gMsg" placeholder="Group message" style="width:100%;padding:12px;margin:6px 0;">
       <button id="gSend" style="width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:10px;">Send to Group</button>
-      <button id="gShare" style="width:100%;padding:12px;margin-top:6px;background:#25D366;color:#fff;border:0;border-radius:10px;">Share Group Invite</button>`;
-    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+      <button id="gShare" style="width:100%;padding:12px;margin-top:6px;background:#25D366;color:#fff;border:0;border-radius:10px;">Share Group Invite</button>
+      ${isAdmin?'<button id="gArchive" style="width:100%;padding:12px;margin-top:6px;background:#f59e0b;color:#fff;border:0;border-radius:10px;">Archive messages older than 24 hours</button>':''}`;    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
       if(!confirm('Delete for everyone?')) return;
       await db.from('credem_group_messages').update({deleted_at:new Date().toISOString()}).eq('id',b.dataset.del);
       openGroup(g,role);
     });
+    if(isAdmin)document.querySelector('#gArchive').onclick=async()=>{if(!confirm('Archive messages older than 24 hours?'))return;const cut=new Date(Date.now()-86400000).toISOString();const{error}=await db.from('credem_group_messages').update({archived_at:new Date().toISOString()}).eq('group_id',g.id).is('archived_at',null).lt('created_at',cut);if(error)return alert(error.message);alert('Archived');openGroup(g,role);};
     document.getElementById('gSend').onclick=async()=>{
       const body=document.getElementById('gMsg').value.trim(); if(!body) return;
       await db.from('credem_group_messages').insert({group_id:g.id,user_id:Number(myId()),message:body});
