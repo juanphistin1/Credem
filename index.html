@@ -817,8 +817,7 @@ shBtn.onclick=()=>{let c=encOut.value.trim();if(!c){alert('Encode first');return
    const badge=document.getElementById('notifBadge');
    badge.textContent=unread>99?'99+':unread;
    badge.style.display=unread?'block':'none';
-   panel.innerHTML='<b>Notifications</b>'+((data||[]).length?data.map(n=>`<div style="padding:10px 2px;border-bottom:1px solid #333;opacity:${n.is_read?.65:1}"><b>${esc(n.title)}</b><div style="font-size:13px;color:#ccc">${esc(n.body)}</div><small style="color:#888">${new Date(n.created_at).toLocaleString()}</small></div>`).join(''):'<p style="color:#aaa">No notifications yet</p>');
-  }catch(e){console.log('notifications',e)}
+panel.innerHTML='<b>Notifications</b>'+((data||[]).length?data.map(n=>`<div data-sender="${n.sender_id||''}" data-group="${n.group_id||''}" style="padding:10px 2px;border-bottom:1px solid #333;cursor:pointer;opacity:${n.is_read?.65:1}"><b>${esc(n.title)}${n.sender_id?' from #'+esc(n.sender_id):n.group_id?' in group #'+esc(n.group_id):''}</b><div style="font-size:13px;color:#ccc">${esc(n.body)}</div><small style="color:#888">${new Date(n.created_at).toLocaleString()}</small></div>`).join(''):'<p style="color:#aaa">No notifications yet</p>');panel.querySelectorAll('div[data-sender]').forEach(el=>el.onclick=()=>{panel.style.display='none';if(el.dataset.group&&window.openGroupChat)openGroupChat(el.dataset.group);else if(el.dataset.sender&&window.openChat)openChat(el.dataset.sender);});  }catch(e){console.log('notifications',e)}
  }
  bell.onclick=async()=>{
   panel.style.display=panel.style.display==='none'?'block':'none';
