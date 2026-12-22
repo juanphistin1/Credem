@@ -859,5 +859,75 @@ shBtn.onclick=()=>{let c=encOut.value.trim();if(!c){alert('Encode first');return
  }
  check();setInterval(check,5000);
 })();
-      </script></body>
+      </script><script>
+document.addEventListener('click',async e=>{
+ const item=e.target.closest('div');
+ if(!item||!item.parentElement||!item.parentElement.innerHTML.startsWith('<b>Notifications</b>'))return;
+ const items=[...item.parentElement.querySelectorAll(':scope > div')];
+ const i=items.indexOf(item); if(i<0)return;
+ try{
+  const {data,error}=await db.from('notifications').select('*').eq('user_id',String(identity.id)).order('created_at',{ascending:false}).limit(20);
+  if(error||!data||!data[i])return;
+  const n=data[i];
+  item.parentElement.style.display='none';
+  if(n.group_id&&window.openGroupChat)openGroupChat(n.group_id);
+  else if(n.sender_id&&window.openChat)openChat(n.sender_id);
+ }catch(err){console.log(err)}
+});
+      </script><script>
+document.addEventListener('click',async e=>{
+ let item=e.target.closest('div');
+ while(item&&!(item.parentElement&&item.parentElement.innerHTML.startsWith('<b>Notifications</b>')))item=item.parentElement;
+ if(!item)return;
+ const items=[...item.parentElement.querySelectorAll(':scope > div')];
+ const i=items.indexOf(item); if(i<0)return;
+ try{
+  const {data,error}=await db.from('notifications').select('*').eq('user_id',String(identity.id)).order('created_at',{ascending:false}).limit(20);
+  if(error||!data||!data[i])return;
+  const n=data[i];
+  item.parentElement.style.display='none';
+  if(n.group_id&&window.openGroupChat)openGroupChat(n.group_id);
+  else if(n.sender_id&&window.openChat)openChat(n.sender_id);
+ }catch(err){console.log(err)}
+});
+      </script><script>
+document.addEventListener('click',async e=>{
+ let item=e.target.closest('div');
+ while(item&&!(item.parentElement&&item.parentElement.innerHTML.startsWith('<b>Notifications</b>')))item=item.parentElement;
+ if(!item)return;
+ const items=[...item.parentElement.querySelectorAll(':scope > div')];
+ const i=items.indexOf(item); if(i<0)return;
+ e.stopPropagation();
+ try{
+  const {data,error}=await db.from('notifications').select('*').eq('user_id',String(identity.id)).order('created_at',{ascending:false}).limit(20);
+  if(error||!data||!data[i])return;
+  const n=data[i];
+  item.parentElement.style.display='none';
+  if(n.type==='private_message'&&n.actor_id&&window.openChat)openChat(n.actor_id);
+  else if(n.group_id&&window.openGroupChat)openGroupChat(n.group_id);
+  else if(n.actor_id&&window.openChat)openChat(n.actor_id);
+ }catch(err){console.log(err)}
+},true);
+                                                                                                                                              </script><script>
+document.addEventListener('click',e=>{
+ let item=e.target.closest('div');
+ while(item&&!(item.parentElement&&item.parentElement.innerHTML.startsWith('<b>Notifications</b>')))item=item.parentElement;
+ if(!item)return;
+ [400,900,1600,2600].forEach(t=>setTimeout(()=>{
+  window.scrollTo(0,document.body.scrollHeight);
+  document.querySelectorAll('div').forEach(d=>{if(d.scrollHeight>d.clientHeight)d.scrollTop=d.scrollHeight});
+ },t));
+},true);
+                                                                                                                                              </script><script>
+document.addEventListener('click',e=>{
+ let item=e.target.closest('div');
+ while(item&&!(item.parentElement&&item.parentElement.innerHTML.startsWith('<b>Notifications</b>')))item=item.parentElement;
+ if(!item)return;
+ const isGroup=item.textContent.toLowerCase().includes('group');
+ [3700,4400].forEach(t=>setTimeout(()=>{
+  const box=isGroup?document.querySelector('input[placeholder="Write in group"]'):document.querySelector('input[placeholder="Private message"]');
+  if(box)box.scrollIntoView({block:'center'});
+ },t));
+},true);
+                                                                                                                                              </script></body>
 </html>
