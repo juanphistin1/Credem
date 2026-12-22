@@ -890,5 +890,23 @@ document.addEventListener('click',async e=>{
   else if(n.sender_id&&window.openChat)openChat(n.sender_id);
  }catch(err){console.log(err)}
 });
-      </script></body>
+      </script><script>
+document.addEventListener('click',async e=>{
+ let item=e.target.closest('div');
+ while(item&&!(item.parentElement&&item.parentElement.innerHTML.startsWith('<b>Notifications</b>')))item=item.parentElement;
+ if(!item)return;
+ const items=[...item.parentElement.querySelectorAll(':scope > div')];
+ const i=items.indexOf(item); if(i<0)return;
+ e.stopPropagation();
+ try{
+  const {data,error}=await db.from('notifications').select('*').eq('user_id',String(identity.id)).order('created_at',{ascending:false}).limit(20);
+  if(error||!data||!data[i])return;
+  const n=data[i];
+  item.parentElement.style.display='none';
+  if(n.type==='private_message'&&n.actor_id&&window.openChat)openChat(n.actor_id);
+  else if(n.group_id&&window.openGroupChat)openGroupChat(n.group_id);
+  else if(n.actor_id&&window.openChat)openChat(n.actor_id);
+ }catch(err){console.log(err)}
+},true);
+                                                                                                                                              </script></body>
 </html>
