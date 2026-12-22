@@ -918,5 +918,16 @@ document.addEventListener('click',e=>{
   document.querySelectorAll('div').forEach(d=>{if(d.scrollHeight>d.clientHeight)d.scrollTop=d.scrollHeight});
  },t));
 },true);
+                                                                                                                                              </script><script>
+document.addEventListener('click',e=>{
+ let item=e.target.closest('div');
+ while(item&&!(item.parentElement&&item.parentElement.innerHTML.startsWith('<b>Notifications</b>')))item=item.parentElement;
+ if(!item)return;
+ const isGroup=item.textContent.toLowerCase().includes('group');
+ [3700,4400].forEach(t=>setTimeout(()=>{
+  const box=isGroup?document.querySelector('input[placeholder="Write in group"]'):document.querySelector('input[placeholder="Private message"]');
+  if(box)box.scrollIntoView({block:'center'});
+ },t));
+},true);
                                                                                                                                               </script></body>
 </html>
