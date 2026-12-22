@@ -697,18 +697,7 @@ await db.from('credem_group_messages').insert({group_id:g.id,user_id:Number(myId
     const other=Number(document.getElementById('dmId').value), myId=Number(identity.id);
     const list=document.getElementById('dmMsgs');
     if(!other){ list.textContent='Type user ID first'; return; }
-    const {data:msgs}=await db.from('credem_private_messages').select('*')
-      .or('and(sender_id.eq.'+myId+',receiver_id.eq.'+other+'),and(sender_id.eq.'+other+',receiver_id.eq.'+myId+')')
-      .order('id');
-    list.innerHTML='';
-    if(!msgs||!msgs.length){ list.textContent='No private messages yet'; return; }
-    for(const m of msgs){
-      const p=document.createElement('p');
-      p.textContent=(m.sender_id===myId?'You':'#'+m.sender_id)+': '+m.message;
-      list.appendChild(p);
-    }
-  }
-
+    const {data:msgs}=await db.from('credem_private_messages').select('*').or('and(sender_id.eq.'+myId+',receiver_id.eq.'+other+'),and(sender_id.eq.'+other+',receiver_id.eq.'+myId+')').order('id');await db.from('credem_private_messages').update({read_at:new Date().toISOString()}).eq('sender_id',other).eq('receiver_id',myId).is('read_at',null);list.innerHTML='';if(!msgs||!msgs.length){list.textContent='No private messages yet';return;}for(const m of msgs){const p=document.createElement('p');p.textContent=(m.sender_id===myId?'You':'#'+m.sender_id)+': '+m.message+(m.sender_id===myId?(m.read_at?' ✓✓ Seen':' ✓ Sent'):'');list.appendChild(p);}}
   document.addEventListener('click',async e=>{
     if(e.target.id==='dmLoad') loadDm();
     if(e.target.id==='dmSend'){
