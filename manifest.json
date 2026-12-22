@@ -1,0 +1,17 @@
+{
+  "name": "Credem",
+  "short_name": "Credem",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#050a0f",
+  "theme_color": "#050a0f",
+  "icons": [
+    {
+      "src": "IMG-20261222-WA5144.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
