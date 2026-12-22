@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Credem - Secure Messenger</title>
+  <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#050a0f"><link rel="icon" href="IMG-20261222-WA5144.jpg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tweetnacl-util@0.15.1/nacl-util.min.js"></script>
@@ -910,6 +911,6 @@ document.addEventListener('click',e=>{
   if(box)box.scrollIntoView({block:'center'});
  },t));
 },true);
-     document.addEventListener('visibilitychange',()=>{document.body.style.filter=document.hidden?'blur(18px)':''});window.addEventListener('pagehide',()=>document.body.style.filter='blur(18px)');window.addEventListener('pageshow',()=>document.body.style.filter=''); window.addEventListener('blur',()=>document.body.style.filter='blur(18px)');window.addEventListener('focus',()=>document.body.style.filter='');                                                                                                                                          
+     document.addEventListener('visibilitychange',()=>{document.body.style.filter=document.hidden?'blur(18px)':''});window.addEventListener('pagehide',()=>document.body.style.filter='blur(18px)');window.addEventListener('pageshow',()=>document.body.style.filter=''); window.addEventListener('blur',()=>document.body.style.filter='blur(18px)');window.addEventListener('focus',()=>document.body.style.filter='');    if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');                                                                                                                                      
                                                                                                                                               </script></body>
 </html>
