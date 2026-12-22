@@ -859,5 +859,20 @@ shBtn.onclick=()=>{let c=encOut.value.trim();if(!c){alert('Encode first');return
  }
  check();setInterval(check,5000);
 })();
+      </script><script>
+document.addEventListener('click',async e=>{
+ const item=e.target.closest('div');
+ if(!item||!item.parentElement||!item.parentElement.innerHTML.startsWith('<b>Notifications</b>'))return;
+ const items=[...item.parentElement.querySelectorAll(':scope > div')];
+ const i=items.indexOf(item); if(i<0)return;
+ try{
+  const {data,error}=await db.from('notifications').select('*').eq('user_id',String(identity.id)).order('created_at',{ascending:false}).limit(20);
+  if(error||!data||!data[i])return;
+  const n=data[i];
+  item.parentElement.style.display='none';
+  if(n.group_id&&window.openGroupChat)openGroupChat(n.group_id);
+  else if(n.sender_id&&window.openChat)openChat(n.sender_id);
+ }catch(err){console.log(err)}
+});
       </script></body>
 </html>
