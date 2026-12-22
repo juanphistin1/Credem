@@ -908,5 +908,15 @@ document.addEventListener('click',async e=>{
   else if(n.actor_id&&window.openChat)openChat(n.actor_id);
  }catch(err){console.log(err)}
 },true);
+                                                                                                                                              </script><script>
+document.addEventListener('click',e=>{
+ let item=e.target.closest('div');
+ while(item&&!(item.parentElement&&item.parentElement.innerHTML.startsWith('<b>Notifications</b>')))item=item.parentElement;
+ if(!item)return;
+ [400,900,1600,2600].forEach(t=>setTimeout(()=>{
+  window.scrollTo(0,document.body.scrollHeight);
+  document.querySelectorAll('div').forEach(d=>{if(d.scrollHeight>d.clientHeight)d.scrollTop=d.scrollHeight});
+ },t));
+},true);
                                                                                                                                               </script></body>
 </html>
