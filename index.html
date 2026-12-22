@@ -410,11 +410,11 @@ const {data:m}=await db.from('credem_group_members').select('group_id,role').eq(
 async function openGroup(g,role){
     current=g;
     const isAdmin = role==='admin' || Number(g.admin_id)===Number(myId());
-  const {data:msgs}=await db.from('credem_group_messages').select('*').eq('group_id',g.id).is('archived_at',null).order('created_at');    document.getElementById('gChat').innerHTML=`
+  const {data:msgs}=await db.from('credem_group_messages').select('*').eq('group_id',g.id).is('archived_at',null).order('created_at');    
     const _ids=(msgs||[]).map(m=>m.id);
   if(_ids.length)await db.from('credem_group_message_reads').upsert(_ids.map(id=>({message_id:id,user_id:String(myId())})),{onConflict:'message_id,user_id',ignoreDuplicates:true});
   const {data:reads}=_ids.length?await db.from('credem_group_message_reads').select('*').in('message_id',_ids):{data:[]};
-  window.showSeen=id=>{const l=(reads||[]).filter(r=>r.message_id==id);alert(l.length?'Seen by:\n'+l.map(r=>'#'+r.user_id).join('\n'):'No one yet');};
+  window.showSeen=id=>{const l=(reads||[]).filter(r=>r.message_id==id);alert(l.length?'Seen by:\n'+l.map(r=>'#'+r.user_id).join('\n'):'No one yet');};document.getElementById('gChat').innerHTML=`
       <h4>${g.name} - Invite code: ${g.invite_code}</h4>
 <div>${(msgs||[]).map(x=> x.deleted_at ? '<p><i>🚫 Message deleted by admin</i></p>' : '<p><b>#'+x.user_id+':</b> '+x.message+(isAdmin?' <button data-del="'+x.id+'" style="color:red;border:0;background:none;">Delete</button>':'')+'</p>').join('')||'No messages yet'}</div>
       <input id="gMsg" placeholder="Group message" style="width:100%;padding:12px;margin:6px 0;">
