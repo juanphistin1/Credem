@@ -952,6 +952,50 @@ if(first.dataset.e==c.dataset.e){first.style.background='#bbf7d0';c.style.backgr
 document.getElementById('mBack').onclick=()=>{d.style.display='none';clearInterval(timer)};
 document.getElementById('mAgain').onclick=start;
 })();
+   (function(){
+let ctx=null,off=localStorage.credemMute=='1',music=null,note=0;
+function beep(f,t=0.15,type='triangle',v=0.25,delay=0){if(off)return;ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ctx.currentTime+delay);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+delay+t);o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+delay);o.stop(ctx.currentTime+delay+t)}
+function say(t){if(off||!window.speechSynthesis)return;let u=new SpeechSynthesisUtterance(t);u.lang='en-NG';u.rate=1.05;u.pitch=1.1;speechSynthesis.speak(u)}
+function startMusic(){if(music)return;let notes=[262,330,392,330,294,349,440,349,262,330,392,523,440,392,330,294];music=setInterval(()=>{if(!off)beep(notes[note++%notes.length],0.35,'triangle',0.04)},420)}
+let mute=document.createElement('button');mute.textContent=off?'🔇':'🔊';mute.style.cssText='position:fixed;right:12px;bottom:84px;z-index:10000;width:38px;height:38px;border:0;border-radius:50%;background:#111827;color:#fff;font-size:17px;padding:0;box-shadow:0 4px 14px #0005';mute.onclick=()=>{off=!off;localStorage.credemMute=off?'1':'0';mute.textContent=off?'🔇':'🔊';if(off)speechSynthesis.cancel();else{beep(880);startMusic()}};document.body.appendChild(mute);
+document.addEventListener('click',e=>{let t=e.target;startMusic();if(t.id=='tapBtn')beep(500+Math.random()*500,0.07,'square',0.18);else if(t.textContent=='❓')beep(700,0.1,'sine',0.28);else if(t.textContent.includes('Whot')||t.textContent.includes('Memory')||t.textContent.includes('Games'))beep(660,0.15,'triangle',0.28)},true);
+['gMsg','mMsg'].forEach(id=>{let m=document.getElementById(id);if(m)new MutationObserver(()=>{if(m.textContent.includes('🎉'))[523,659,784,1046].forEach((f,i)=>beep(f,0.25,'triangle',0.32,i*0.13))}).observe(m,{childList:true})});
+
+let iv=setInterval(()=>{let b=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('Memory Match'));if(!b)return;clearInterval(iv);let g=document.createElement('button');g.textContent='🎴 Naija Whot vs Computer';g.style.cssText='width:100%;padding:16px;margin:0 0 10px;border:0;border-radius:16px;background:linear-gradient(135deg,#16a34a,#facc15);color:#fff;font-size:18px;font-weight:bold';g.onclick=()=>{d.style.display='block';start(2)};b.after(g)},500);
+let d=document.createElement('div');d.style.cssText='display:none;position:fixed;inset:0;z-index:9999;background:radial-gradient(circle,#15803d,#052e16);color:#fff;text-align:center;padding:14px;box-sizing:border-box;overflow:auto';
+d.innerHTML='<button id="wBack" style="float:left;width:auto;padding:10px 16px;border:0;border-radius:12px;font-weight:bold;background:#fff">⬅ Back</button><h2>🎴 Naija Whot</h2><button id="wMode1" style="width:auto;padding:11px 16px;border:0;border-radius:12px;background:#fff;font-weight:bold">👤 1 vs Computer</button> <button id="wMode4" style="width:auto;padding:11px 16px;border:0;border-radius:12px;background:#facc15;font-weight:bold">🏆 Championship (4)</button><p id="wCpu" style="font-size:17px;line-height:1.6"></p><div id="wTop" style="width:96px;height:136px;margin:8px auto;background:#fff;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:42px;font-weight:bold;box-shadow:0 8px 20px #0007"></div><p id="wMsg" style="font-size:18px;font-weight:bold;min-height:30px"></p><div id="wShapes"></div><div id="wHand" style="display:flex;gap:8px;overflow-x:auto;padding:12px 4px"></div><button id="wDraw" style="width:auto;padding:14px 26px;border:0;border-radius:16px;background:#facc15;color:#111;font-size:17px;font-weight:bold">🂠 Draw Card</button>';
+document.body.appendChild(d);
+let shapes=[['●','#dc2626','Circle'],['▲','#2563eb','Triangle'],['✚','#16a34a','Cross'],['■','#9333ea','Square'],['★','#ea580c','Star']];
+let deck=[],players=[],top=null,called=null,turn=0,rank=0,over=false,mode=2;
+let $=id=>document.getElementById(id),msg=t=>$('wMsg').textContent=t;
+function makeDeck(){deck=[];shapes.forEach(s=>{for(let n=1;n<=14;n++)deck.push({s:s[0],c:s[1],name:s[2],n})});for(let i=0;i<4;i++)deck.push({s:'WHOT',c:'#111',name:'Whot',n:20});deck.sort(()=>Math.random()-.5)}
+function draw(p,k){for(let i=0;i<k;i++){if(!deck.length)makeDeck();p.hand.push(deck.pop())}}
+function can(c){return c.n==20||c.s==(called||top.s)||c.n==top.n}
+function active(){return players.filter(p=>!p.out)}
+function nextIdx(from,steps=1){let i=from;while(steps>0){i=(i+1)%players.length;if(!players[i].out)steps--}return i}
+function render(){$('wCpu').innerHTML=players.slice(1).map(p=>(turn==players.indexOf(p)&&!over?'👉 ':'')+p.name+': '+(p.out?'🏁 #'+p.rank:'🂠 x'+p.hand.length+(p.hand.length==2?' ⚠️ Warning':p.hand.length==1?' 🔥 Last Card':''))).join('<br>');
+let t=$('wTop');t.innerHTML='<span style="color:'+top.c+'">'+top.s+'</span><span style="color:'+top.c+';font-size:30px">'+top.n+'</span>'+(called?'<small style="font-size:13px;color:#111">Call: '+called+'</small>':'');
+let h=$('wHand');h.innerHTML='';players[0].hand.forEach((c,i)=>{let b=document.createElement('button');b.innerHTML='<span style="color:'+c.c+'">'+c.s+'</span><br><span style="color:'+c.c+'">'+c.n+'</span>';b.style.cssText='flex:0 0 72px;height:104px;border:'+(can(c)&&turn==0&&!over?'4px solid #facc15':'0')+';border-radius:12px;background:#fff;font-size:30px;font-weight:bold;padding:0';b.onclick=()=>play(i);h.appendChild(b)})}
+function start(m){mode=m;makeDeck();called=null;turn=0;rank=0;over=false;let names=m==2?['You','🤖 Computer']:['You','🤖 Ada','🤖 Bola','🤖 Chidi'];players=names.map(name=>({name,hand:[],out:false,rank:0}));players.forEach(p=>draw(p,5));do{top=deck.pop()}while(top.n==20);$('wShapes').innerHTML='';msg(m==2?'Your turn! Match shape or number':'🏆 Championship! No be last o! Your turn');say(m==2?'Naija Whot. Your turn':'Championship! No be last oh');render()}
+function announceCount(p){if(p.hand.length==2)say((p==players[0]?'':p.name.replace('🤖 ','')+' ')+'Warning!');if(p.hand.length==1)say((p==players[0]?'':p.name.replace('🤖 ','')+' ')+'Last card!')}
+function finishCheck(p){if(p.hand.length)return false;rank++;p.out=true;p.rank=rank;say('Check up!');[523,659,784,1046].forEach((f,i)=>beep(f,0.28,'triangle',0.32,i*0.13));
+if(mode==2){over=true;msg(p==players[0]?'🎉 CHECK UP! You win!!! 🏆':'😭 Computer check up, e win!');render();return true}
+if(active().length==1){let last=active()[0];last.out=true;last.rank=rank+1;over=true;let pts=[10,5,2,0];msg('🏆 Championship finish! You na #'+players[0].rank+' ('+pts[players[0].rank-1]+' pts). Last na '+last.name);say('Championship finish!');render();return true}
+msg('🏁 CHECK UP! '+p.name+' don escape, #'+rank+'! '+(p==players[0]?'Watch who go be last...':''));render();return false}
+function afterPlay(p,c){announceCount(p);if(finishCheck(p))return;let i=players.indexOf(p);
+if(c.n==20){beep(1046,0.3,'square',0.28);say('Whot!');
+if(p==players[0]){msg('WHOT! Call shape:');let box=$('wShapes');box.innerHTML='';shapes.forEach(s=>{let b=document.createElement('button');b.textContent=s[0]+' '+s[2];b.style.cssText='width:auto;margin:4px;padding:10px 14px;border:0;border-radius:12px;background:#fff;color:'+s[1]+';font-weight:bold;font-size:16px';b.onclick=()=>{called=s[0];box.innerHTML='';msg('You call '+s[2]+'!');say(s[2]);turn=nextIdx(i);render();cpuLoop()};box.appendChild(b)});render();return}
+let count={};p.hand.forEach(x=>count[x.s]=(count[x.s]||0)+1);called=Object.keys(count).sort((a,b)=>count[b]-count[a])[0]||'●';msg(p.name+' play WHOT, call '+called+'!');turn=nextIdx(i)}
+else if(c.n==2||c.n==5){let nxt=players[nextIdx(i)],k=c.n==2?2:3;draw(nxt,k);beep(k==2?220:180,0.35,'sawtooth',0.3);say(k==2?'Pick two!':'Pick three!');msg(nxt.name+' pick '+k+'! 😂');turn=nextIdx(i,2)}
+else if(c.n==14){players.forEach(x=>{if(x!=p&&!x.out)draw(x,1)});[523,659,784].forEach((f,j)=>beep(f,0.2,'triangle',0.28,j*0.12));say('General market!');msg('General Market! 🛒 Everybody pick one, '+p.name+' play again');turn=i}
+else if(c.n==1||c.n==8){say(c.n==1?'Hold on!':'Suspension!');msg((c.n==1?'Hold On! ✋ ':'Suspension! ⏸️ ')+players[nextIdx(i)].name+' skip');turn=nextIdx(i,2)}
+else turn=nextIdx(i);
+if(players[turn].out)turn=nextIdx(turn);render();cpuLoop()}
+function play(i){if(over||turn!=0)return;let c=players[0].hand[i];if(!can(c)){msg('❌ That card no match!');beep(160,0.2,'square',0.25);return}beep(600,0.08,'square',0.2);players[0].hand.splice(i,1);top=c;called=null;afterPlay(players[0],c)}
+function cpuLoop(){if(over||turn==0)return;setTimeout(()=>{if(over||turn==0)return;let p=players[turn],i=p.hand.findIndex(can);if(i<0){draw(p,1);msg(p.name+' draw card');turn=nextIdx(turn);render();cpuLoop();return}let c=p.hand.splice(i,1)[0];top=c;called=null;beep(450,0.08,'square',0.15);if(c.n!=20)msg(p.name+' play '+c.s+' '+c.n);afterPlay(p,c)},1000)}
+$('wDraw').onclick=()=>{if(over||turn!=0)return;draw(players[0],1);msg('You draw card');turn=nextIdx(0);render();cpuLoop()};
+$('wMode1').onclick=()=>start(2);$('wMode4').onclick=()=>start(4);$('wBack').onclick=()=>d.style.display='none';
+})();
                                                                                                                                                 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');                                                                                                                                      
                                                                                                                                               </script></body>
 </html>
