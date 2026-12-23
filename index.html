@@ -1027,6 +1027,7 @@ d.innerHTML='<button id="idBack" style="float:left;width:auto;padding:10px 16px;
 document.body.appendChild(d);
  window._eye=(id,b)=>{let e=$(id);e.type=e.type=='password'?'text':'password';b.textContent=e.type=='password'?'👁️':'🙈'};
 d.querySelectorAll('input[type=password]').forEach(e=>{let w=document.createElement('div');w.style.cssText='position:relative;max-width:360px;margin:0 auto';e.parentNode.insertBefore(w,e);w.appendChild(e);e.style.paddingRight='48px';e.style.boxSizing='border-box';let b=document.createElement('button');b.type='button';b.textContent='👁️';b.style.cssText='position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;padding:6px';b.onclick=()=>_eye(e.id,b);w.appendChild(b)});   
+    d.querySelectorAll('button').forEach(b=>{if(b.textContent=='👁️'||b.textContent=='🙈'){b.style.width='auto';b.style.margin='0';b.style.left='auto'}});
 function show(id){['idHome','idSignup','idLogin','idForgot'].forEach(x=>$(x).style.display=x==id?'block':'none');if(id)$('idCard').style.display='none'}
 function msg(t){$('idMsg').innerHTML=t}
 function showCard(a,text,reveal){show(null);$('idCard').style.display='block';$('cardName').textContent=a.name;$('cardId').textContent=reveal?a.id:'CREDEM-••••••';$('cardPoints').textContent='⭐ Points: '+(a.points||0);$('cardNote').textContent=reveal?'Save this ID now. E no go show again 🔑':'Your ID dey hidden 🔐';$('copyId').style.display=reveal?'inline-block':'none';msg(text);localStorage.credemCurrentId=a.id;localStorage.credemCurrentUid=a.uid}
