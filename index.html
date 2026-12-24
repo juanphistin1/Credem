@@ -1144,5 +1144,15 @@ let items=[['👤 Profile / Dashboard','profile'],['🪙 Coins','coins'],['🎮 
 items.forEach(x=>{let i=document.createElement('button');i.textContent=x[0];i.style.cssText='display:block;width:100%;text-align:left;padding:16px;margin:10px 0;border:1px solid #ddd;border-radius:12px;background:#fff;font-size:16px';i.onclick=()=>{let c=document.getElementById('morePage');c.innerHTML='<h3>'+x[0]+'</h3>';if(x[1]=='profile'){let pr=document.getElementById('profileBox');if(pr){pr.style.display='block';c.appendChild(pr)}else c.innerHTML+='<p>Profile dey load...</p>'}else c.innerHTML+='<p>This page go open here next.</p>'};document.getElementById('moreMenu').appendChild(i)});
 b.onclick=()=>p.style.display='block';document.getElementById('moreClose').onclick=()=>p.style.display='none';
 })();
-                                                                                                                                              </script></body>
+                                                                                                                                              </script><script>
+(function(){
+let m=document.getElementById('moreMenu'),pg=document.getElementById('morePage'),ov=m.parentElement;
+ov.style.background='#0b0f14';ov.style.color='#fff';ov.style.paddingBottom='110px';
+document.getElementById('moreClose').style.color='#fff';
+let back=document.createElement('button');back.textContent='← Back';back.style.cssText='display:none;padding:10px 16px;margin:10px 0;border-radius:20px;border:0;background:#22c55e;color:#fff;font-weight:bold';ov.insertBefore(back,pg);
+m.querySelectorAll('button').forEach(b=>{b.style.background='#151d26';b.style.color='#fff';b.style.borderColor='#2a3644';b.addEventListener('click',()=>{m.style.display='none';pg.style.display='block';back.style.display='block';let pr=document.getElementById('profileBox');if(pr){pr.style.background='#151d26';pr.style.color='#fff';pr.style.padding='15px';pr.style.borderRadius='15px'}})});
+back.onclick=()=>{m.style.display='block';pg.style.display='none';back.style.display='none'};
+document.getElementById('moreClose').addEventListener('click',()=>{m.style.display='block';pg.style.display='none';back.style.display='none'});
+})();
+  </script></body>
 </html>
