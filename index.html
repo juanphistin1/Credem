@@ -88,6 +88,13 @@ a{color:#22c55e}
 <textarea id="waOutput" rows="2" placeholder="Short code appears here" readonly></textarea>
 <button class="dark" onclick="copyCode()">Copy Code</button>
 <hr>
+  <h3>Seal File For WhatsApp</h3>
+<p class="small">Encrypt file, save nonsense in storage, get short code to share</p>
+<input id="waFileReceiver" placeholder="Receiver ID e.g. 525">
+<input id="waFile" type="file">
+<button onclick="makeSealFile()">Lock File & Get Share Code</button>
+<textarea id="waFileOutput" rows="2" placeholder="File short code appears here" readonly></textarea>
+<button class="dark" onclick="copyFileCode()">Copy File Code</button>
 </div>
 <div id="tabDecode" class="hidden"><h3>Open Sealed Message Code</h3>
 <textarea id="decodeInput" rows="2" placeholder="Paste the short code here"></textarea>
@@ -299,7 +306,41 @@ function copyCode() {
   const t = document.getElementById("waOutput");
   t.select(); document.execCommand("copy"); alert("Copied!");
 }
-async function decodeNonsense() {
+let sealedPkgs = {};
+async function uploadSealedFile(file) {
+  const key = await crypto.subtle.generateKey({name:"AES-GCM",length:256}, true, ["encrypt","decrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipher = await crypto.subtle.encrypt({name:"AES-GCM",iv}, key, await file.arrayBuffer());
+  const raw = await crypto.subtle.exportKey("raw", key);
+  const path = Date.now() + "-" + Math.random().toString(36).slice(2,10) + ".sealed.bin";
+  const up = await db.storage.from("credem-files").upload(path, new Blob([cipher],{type:"application/octet-stream"}));
+  if (up.error) throw new Error("Upload failed: " + up.error.message);
+  const url = db.storage.from("credem-files").getPublicUrl(path).data.publicUrl;
+  return {url, path, k:nacl.util.encodeBase64(new Uint8Array(raw)), iv:nacl.util.encodeBase64(iv), name:file.name, type:file.type||"application/octet-stream", size:file.size};
+}
+async function makeSealFile() {
+  const receiver = document.getElementById("waFileReceiver").value.trim().replace("#","");
+  const file = document.getElementById("waFile").files[0];
+  if (!receiver || !file) { alert("Enter Receiver ID and choose file"); return; }
+  try {
+    const pkg = await uploadSealedFile(file);
+    const cipher = await encryptFor(receiver, "CREDEM_FILE_V1:" + JSON.stringify(pkg));
+    const res = await db.from("messages").insert({sender_id:identity.id, receiver_ids:[receiver], body:cipher, is_individual:true, attachment_url:pkg.url, attachment_type:"application/octet-stream", attachment_name:"sealed-file.bin"}).select("id").single();
+    if (res.error) { alert("Save failed: " + res.error.message); return; }
+    saveSentPkg(res.data.id, pkg);
+    document.getElementById("waFileOutput").value = "C" + res.data.id.toString(36).toUpperCase() + "X" + Math.random().toString(36).slice(2,8).toUpperCase();
+    alert("File short code ready. Copy it and share on WhatsApp.");
+  } catch(e) { alert(e.message); }
+}
+function saveSentPkg(id, pkg) {
+  try { const all = JSON.parse(localStorage.getItem("credemSentPkgs")||"{}"); all[id]=pkg; localStorage.setItem("credemSentPkgs", JSON.stringify(all)); } catch(e) {}
+}
+function copyFileCode() {
+  const el = document.getElementById("waFileOutput");
+  el.select(); navigator.clipboard.writeText(el.value);
+  alert("File code copied");
+}
+  async function decodeNonsense() {
   const code = document.getElementById("decodeInput").value.trim().toUpperCase();
   if (!code.startsWith("C")) { alert("Not a valid Credem code"); return; }
   const msgId = parseInt(code.slice(1).split("X")[0], 36);
@@ -310,7 +351,31 @@ async function decodeNonsense() {
   const m = res.data;
   if (!(m.receiver_ids||[]).map(String).includes(String(identity.id))) { out.textContent = "This Locked message is not for you."; return; }
   const plain = await decryptFrom(m.sender_id, m.body);
-  out.innerHTML = plain ? "<b>Decrypted:</b><br>" + esc(plain) : "Cannot decrypt. Wrong identity or damaged code.";
+  if (plain && plain.startsWith("CREDEM_FILE_V1:")) {
+    try {
+      const pkg = JSON.parse(plain.slice(15));
+      sealedPkgs[m.id] = pkg;
+      out.innerHTML = "<b>Sealed file for you:</b><br>" + esc(pkg.name) + "<br><button onclick='openSealedFile(" + m.id + ")'>Open / Download File</button><div id='sealedPreview'></div>";
+    } catch(e) { out.textContent = "Damaged sealed file package."; }
+  } else {
+    out.innerHTML = plain ? "<b>Decrypted:</b><br>" + esc(plain) : "Cannot decrypt. Wrong identity or damaged code.";
+  }}
+  async function openSealedFile(id) {
+  let pkg = sealedPkgs[id];
+  if (!pkg) { try { pkg = JSON.parse(localStorage.getItem("credemSentPkgs")||"{}")[id]; } catch(e) {} }
+  if (!pkg) { alert("File key not available on this identity"); return; }
+  try {
+    const cipher = await (await fetch(pkg.url)).arrayBuffer();
+    const key = await crypto.subtle.importKey("raw", nacl.util.decodeBase64(pkg.k), {name:"AES-GCM"}, false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:nacl.util.decodeBase64(pkg.iv)}, key, cipher);
+    const url = URL.createObjectURL(new Blob([plain], {type:pkg.type}));
+    let html = "<br><a href='" + url + "' download='" + esc(pkg.name) + "'>Download: " + esc(pkg.name) + "</a>";
+    if (pkg.type.startsWith("image/")) html += "<br><img class='attach' src='" + url + "'>";
+    if (pkg.type.startsWith("audio/")) html += "<br><audio controls src='" + url + "'></audio>";
+    if (pkg.type.startsWith("video/")) html += "<br><video controls style='max-width:100%' src='" + url + "'></video>";
+    const prev = document.getElementById("sealedPreview");
+    if (prev) prev.innerHTML = html; else window.open(url, "_blank");
+  } catch(e) { alert("Cannot open file: " + e.message); }
 }
 function esc(s) {
   return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
