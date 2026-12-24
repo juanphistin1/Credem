@@ -1174,5 +1174,11 @@ setInterval(function(){
  d.appendChild(x);
  if(id)document.getElementById('dashMyId').textContent=id.textContent;
 },1000);
+  </script><script>
+setInterval(function(){
+ var g=document.getElementById('gName');
+ var c=document.getElementById('tabChats');
+ if(g&&c&&!c.contains(g))c.appendChild(g.parentElement);
+},1000);
   </script></body>
 </html>
