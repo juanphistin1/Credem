@@ -1163,5 +1163,16 @@ if(b){b.style.padding='8px 14px';b.style.fontSize='14px';b.style.borderRadius='2
 let back=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('Back'));
 if(back){back.style.width='auto';back.style.padding='7px 16px';back.style.fontSize='14px'}
 })();
+  </script><script>
+setInterval(function(){
+ var d=document.getElementById('tabDashboard');
+ var id=document.getElementById('myId');
+ if(!d||document.getElementById('dashExtra'))return;
+ var x=document.createElement('div');
+ x.id='dashExtra';
+ x.innerHTML='<hr><h3>👤 My Profile</h3><p class="small">My ID:</p><div class="id" id="dashMyId"></div><h3>💰 Earning Tasks</h3><p>✅ Invite friends to earn coins</p><p>🎮 Play Games: Tap Tap, Memory Match, Naija Whot</p><p>📅 Daily check-in: coming next</p><h3>🏆 Earnings</h3><p class="small">Your coin balance dey for top. More earning history coming next.</p>';
+ d.appendChild(x);
+ if(id)document.getElementById('dashMyId').textContent=id.textContent;
+},1000);
   </script></body>
 </html>
