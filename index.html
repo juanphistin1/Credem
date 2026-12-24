@@ -1154,5 +1154,14 @@ m.querySelectorAll('button').forEach(b=>{b.style.background='#151d26';b.style.co
 back.onclick=()=>{m.style.display='block';pg.style.display='none';back.style.display='none'};
 document.getElementById('moreClose').addEventListener('click',()=>{m.style.display='block';pg.style.display='none';back.style.display='none'});
 })();
+  </script><script>
+(function(){
+let b=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('More'));
+if(b){let bar=b.parentElement;bar.style.cssText+=';position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:92%;max-width:420px;height:54px;border-radius:30px;margin:0;z-index:9999;display:flex;align-items:center;justify-content:space-around;box-shadow:0 4px 18px #0006';
+bar.querySelectorAll('button').forEach(x=>{x.style.padding='7px 14px';x.style.fontSize='14px';x.style.borderRadius='20px'})}
+let back=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('Back'));
+if(back){back.style.width='auto';back.style.padding='7px 16px';back.style.fontSize='14px'}
+document.body.style.paddingBottom='85px';
+})();
   </script></body>
 </html>
