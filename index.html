@@ -379,6 +379,7 @@ function copyFileCode() {
   let pkg = sealedPkgs[id];
   if (!pkg) { try { pkg = JSON.parse(localStorage.getItem("credemSentPkgs")||"{}")[id]; } catch(e) {} }
   if (!pkg) { alert("File key not available on this identity"); return; }
+      try { let s = JSON.parse(localStorage.getItem("credemSentPkgs")||"{}"); s[id] = pkg; localStorage.setItem("credemSentPkgs", JSON.stringify(s)); } catch(e) {}
   try {
     const cipher = await (await fetch(pkg.url)).arrayBuffer();
     const key = await crypto.subtle.importKey("raw", nacl.util.decodeBase64(pkg.k), {name:"AES-GCM"}, false, ["decrypt"]);
