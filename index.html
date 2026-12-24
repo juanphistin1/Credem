@@ -257,11 +257,25 @@ async function renderChatMessages() {
   let html = "";
   for (const m of msgs) {
     const isMe = String(m.sender_id) === String(identity.id);
-    const text = isMe ? "[Encrypted message sent]" : (await decryptFrom(m.sender_id, m.body) || "[Cannot decrypt]");
+    let text = "", pkg = null;
+    if (isMe) {
+      try { pkg = JSON.parse(localStorage.getItem("credemSentPkgs")||"{}")[m.id] || null; } catch(e) {}
+      text = pkg ? (pkg.text || "[Sealed file sent]") : "[Encrypted message sent]";
+    } else {
+      const plain = await decryptFrom(m.sender_id, m.body);
+      if (plain && plain.startsWith("CREDEM_FILE_V1:")) {
+        try { pkg = JSON.parse(plain.slice(15)); text = pkg.text || ""; } catch(e) { text = "[Damaged sealed file]"; }
+      } else text = plain || "[Cannot decrypt]";
+    }
     html += "<div class='bubble " + (isMe ? "me" : "them") + "'>" + esc(text);
-    if (m.attachment_url) {
+    if (pkg) {
+      sealedPkgs[m.id] = pkg;
+      html += "<br><button onclick=\"openSealedFile(" + m.id + ",'sealedPreview" + m.id + "')\">Open File: " + esc(pkg.name) + "</button><div id='sealedPreview" + m.id + "'></div>";
+    } else if (m.attachment_url && m.attachment_name !== "sealed-file.bin") {
       if ((m.attachment_type||"").startsWith("image/")) html += "<br><img class='attach' src='" + esc(m.attachment_url) + "'>";
       html += "<br><a href='" + esc(m.attachment_url) + "' target='_blank'>File: " + esc(m.attachment_name || "file") + "</a>";
+    } else if (m.attachment_url) {
+      html += "<br>[Sealed file]";
     }
     html += "</div>";
   }
@@ -271,21 +285,22 @@ async function sendInChat() {
   const text = document.getElementById("chatInput").value.trim();
   const file = document.getElementById("chatFile").files[0];
   if (!text && !file) { alert("Write a message or add a file"); return; }
-  let attachment_url = null, attachment_type = null, attachment_name = null;
-  if (file) {
-    const path = Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    const up = await db.storage.from("credem-files").upload(path, file);
-    if (up.error) { alert("Upload failed: " + up.error.message); return; }
-    attachment_url = db.storage.from("credem-files").getPublicUrl(path).data.publicUrl;
-    attachment_type = file.type; attachment_name = file.name;
-  }
-  let body = "[file only]";
-  if (text) {
-    try { body = await encryptFor(currentChat, text); }
-    catch(e) { alert(e.message); return; }
-  }
-  const res = await db.from("messages").insert({ sender_id: identity.id, receiver_ids:[currentChat], body, is_individual:true, attachment_url, attachment_type, attachment_name });
+  let attachment_url = null, attachment_type = null, attachment_name = null, pkg = null, body;
+  try {
+    if (file) {
+      pkg = await uploadSealedFile(file);
+      pkg.text = text;
+      attachment_url = pkg.url;
+      attachment_type = "application/octet-stream";
+      attachment_name = "sealed-file.bin";
+      body = await encryptFor(currentChat, "CREDEM_FILE_V1:" + JSON.stringify(pkg));
+    } else {
+      body = await encryptFor(currentChat, text);
+    }
+  } catch(e) { alert(e.message); return; }
+  const res = await db.from("messages").insert({sender_id:identity.id, receiver_ids:[currentChat], body, is_individual:true, attachment_url, attachment_type, attachment_name}).select("id").single();
   if (res.error) { alert("Send failed: " + res.error.message); return; }
+  if (pkg) saveSentPkg(res.data.id, pkg);
   document.getElementById("chatInput").value = "";
   document.getElementById("chatFile").value = "";
   loadAllMessages();
