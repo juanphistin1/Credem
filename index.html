@@ -1180,5 +1180,16 @@ setInterval(function(){
  var c=document.getElementById('tabChats');
  if(g&&c&&!c.contains(g))c.appendChild(g.parentElement);
 },1000);
+  </script><script>
+setInterval(function(){
+ var c=document.getElementById('tabChats'); if(!c)return;
+ var names=['Join Requests (Admin)','Group Members','Create Group','Group Chat','Private Chat','Send Picture / File / Video','Groups'];
+ document.querySelectorAll('h2,h3').forEach(function(h){
+  if(names.indexOf(h.textContent.trim())<0||c.contains(h))return;
+  var el=h;
+  while(el.parentElement&&el.parentElement!==document.body&&el.parentElement.tagName!=='MAIN'&&!el.parentElement.id.startsWith('tab'))el=el.parentElement;
+  c.appendChild(el);
+ });
+},1000);
   </script></body>
 </html>
