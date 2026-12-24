@@ -1156,5 +1156,12 @@ document.getElementById('moreClose').addEventListener('click',()=>{m.style.displ
 })();
   </script><script>
 
+  </script><script>
+(function(){
+let b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()=='☰ More');
+if(b){b.style.padding='8px 14px';b.style.fontSize='14px';b.style.borderRadius='20px'}
+let back=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('Back'));
+if(back){back.style.width='auto';back.style.padding='7px 16px';back.style.fontSize='14px'}
+})();
   </script></body>
 </html>
