@@ -37,6 +37,7 @@ a{color:#22c55e}
 <div class="logo">Cre<span>dem</span></div>
 <p class="sub">Only the intended receiver can open a Locked message. No names. No phone numbers.</p>
 <div id="step1" class="card">
+  <div id="inviteWelcome" style="display:none;background:#e8fff1;border:1px solid #22c55e;padding:12px;border-radius:12px;margin-bottom:12px"></div><script>const _inv=new URLSearchParams(location.search).get("invite");if(_inv){const b=document.getElementById("inviteWelcome");b.style.display="block";b.innerHTML="🎉 <b>You were invited by #"+_inv.replace("#","")+"!</b><br>Create your account to claim <b>+50 coins</b> and chat with them.";}</script>
 <h2>Create your identity</h2>
 <button onclick="createIdentity()">Create Identity</button>
 <div id="result"></div>
