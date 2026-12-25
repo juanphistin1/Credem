@@ -1269,5 +1269,31 @@ let q=await db.from('credem_referrals').select('id').eq('inviter_id',my);if(q.er
 if(q.data.length>claimed){let n=q.data.length-claimed;localStorage.referralClaimed=q.data.length;pay(n*50,'🎉 '+n+' friend(s) join from your invite: +'+(n*50)+' coins!')}
 }catch(e){}}
 setTimeout(check,2500);setInterval(check,30000);
-})(); </script></body>
+})(); </script><script>
+(function(){
+let box=document.createElement('div');box.id='gamesBox';box.style.display='none';document.body.appendChild(box);
+setInterval(()=>{
+[...document.querySelectorAll('button')].forEach(b=>{
+let t=b.textContent;
+if((t.includes('Games - Tap')||t.includes('Memory Match')||t.includes('Naija Whot'))&&b.parentElement!==box)box.appendChild(b);
+});
+},500);
+document.addEventListener('click',e=>{
+if(e.target.textContent.trim()=='🎮 Games'){
+setTimeout(()=>{
+let pg=document.getElementById('morePage');
+if(pg){pg.innerHTML='<h3>🎮 Games</h3>';box.style.display='block';pg.appendChild(box)}
+},80);
+}
+});
+window.openGamesPage=function(){
+let m=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('☰ More'));
+if(m)m.click();
+setTimeout(()=>{
+let g=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()=='🎮 Games');
+if(g)g.click();
+},150);
+};
+})();
+</script></body>
 </html>
