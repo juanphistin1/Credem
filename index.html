@@ -1238,6 +1238,7 @@ function pay(amount,text){let coins=+(localStorage.credemCoins||0)+amount;localS
 async function check(){try{let me=JSON.parse(localStorage.credemIdentity||'null');if(!me||!me.id)return;let my=String(me.id);let inv=localStorage.pendingInviter;
 if(inv&&inv!=my&&!localStorage.referralDone){let r=await db.from('credem_referrals').insert({inviter_id:inv,invitee_id:my});if(!r.error){localStorage.referralDone='1';pay(50,'🎉 Invite bonus: +50 coins!')}else if(r.error.code=='23505')localStorage.referralDone='1'}
 let q=await db.from('credem_referrals').select('id').eq('inviter_id',my);if(q.error||!q.data)return;let claimed=+(localStorage.referralClaimed||0);
+  let f=document.getElementById('dashFriends');if(f)f.textContent=q.data.length;                         
 if(q.data.length>claimed){let n=q.data.length-claimed;localStorage.referralClaimed=q.data.length;pay(n*50,'🎉 '+n+' friend(s) join from your invite: +'+(n*50)+' coins!')}
 }catch(e){}}
 setTimeout(check,2500);setInterval(check,30000);
