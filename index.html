@@ -1233,6 +1233,7 @@ document.addEventListener('click',function(e){
   if(b){b.classList.remove('show');b.style.display='none';}
  }
 },true);
+window.copyInvite=function(){let me=JSON.parse(localStorage.credemIdentity||'null');if(!me||!me.id)return alert('No ID yet');let link=location.origin+location.pathname+'?chat='+me.id;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(()=>alert('Invite link copied: '+link)).catch(()=>prompt('Copy your invite link:',link))}else prompt('Copy your invite link:',link)};
  (function(){let chat=new URLSearchParams(location.search).get('chat');let saved=JSON.parse(localStorage.credemIdentity||'null');if(chat&&!saved)localStorage.pendingInviter=chat;
 function pay(amount,text){let coins=+(localStorage.credemCoins||0)+amount;localStorage.credemCoins=coins;let e=document.getElementById('dashCoins');if(e)e.textContent=coins;alert(text)}
 async function check(){try{let me=JSON.parse(localStorage.credemIdentity||'null');if(!me||!me.id)return;let my=String(me.id);let inv=localStorage.pendingInviter;
