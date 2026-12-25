@@ -1024,8 +1024,7 @@ window.openGame=()=>{d.style.display='block';document.getElementById('gBest').te
 window.closeGame=()=>{d.style.display='none';clearInterval(timer);playing=false};
 document.getElementById('tapBtn').onclick=function(){if(!playing){playing=true;score=0;time=10;this.textContent='TAP!';document.getElementById('gMsg').textContent='Go go go! 🔥';timer=setInterval(()=>{time-=0.1;document.getElementById('gTime').textContent=Math.max(0,time).toFixed(1);document.getElementById('gBar').style.width=Math.max(0,time*10)+'%';if(time<=0){clearInterval(timer);playing=false;this.textContent='PLAY AGAIN';let best=Math.max(score,+(localStorage.tapBest||0));localStorage.tapBest=best;document.getElementById('gBest').textContent=best;document.getElementById('gMsg').textContent='🎉 You tap '+score+' times!'}},100)}else{score++;document.getElementById('gScore').textContent=score;this.style.transform='scale(.94)';setTimeout(()=>this.style.transform='scale(1)',60)}};
 })();
-  (function(){let coins=+(localStorage.credemCoins||0);let show=()=>{let e=document.getElementById('dashCoins');if(e)e.textContent=coins};show();setInterval(show,1000);
-let bk=document.querySelector('#gamePage button');if(bk)bk.style.cssText='width:auto;padding:10px 16px;border:0;border-radius:12px;font-weight:bold;background:#fff;color:#111';
+(function(){let coins=+(localStorage.credemCoins||0);let show=()=>{coins=+(localStorage.credemCoins||0);let e=document.getElementById('dashCoins');if(e)e.textContent=coins};show();setInterval(show,1000);let bk=document.querySelector('#gamePage button');if(bk)bk.style.cssText='width:auto;padding:10px 16px;border:0;border-radius:12px;font-weight:bold;background:#fff;color:#111';
 let done=false;let msg=document.getElementById('gMsg');
 new MutationObserver(()=>{let t=msg.textContent;if(t.includes('Go go go'))done=false;if(done||!t.includes('You tap'))return;done=true;let score=+t.match(/\d+/)[0];let today=new Date().toDateString();let data=JSON.parse(localStorage.tapReward||'{}');if(data.day!=today)data={day:today,plays:0};
 if(data.plays>=3){msg.textContent=t+' | Free play, reward don finish today';return}
@@ -1044,6 +1043,11 @@ if(first.dataset.e==c.dataset.e){first.style.background='#bbf7d0';c.style.backgr
 document.getElementById('mBack').onclick=()=>{d.style.display='none';clearInterval(timer)};
 document.getElementById('mAgain').onclick=start;
 })();
+     (function(){let done=false;let msg=document.getElementById('mMsg');if(!msg)return;
+new MutationObserver(()=>{let t=msg.textContent;if(t.includes('Find all'))done=false;if(done||!t.includes('You win'))return;done=true;let moves=+t.match(/\d+/)[0];let today=new Date().toDateString();let data=JSON.parse(localStorage.memoryReward||'{}');if(data.day!=today)data={day:today,plays:0};
+if(data.plays>=3){msg.textContent=t+' | Free play, reward don finish today';return}
+data.plays++;localStorage.memoryReward=JSON.stringify(data);let reward=moves<=12?20:moves<=18?10:5;let coins=+(localStorage.credemCoins||0)+reward;localStorage.credemCoins=coins;let e=document.getElementById('dashCoins');if(e)e.textContent=coins;msg.textContent=t+' | +'+reward+' coins 🪙 | Reward play '+data.plays+'/3'}).observe(msg,{childList:true});
+})();                                                                                                                                           
    (function(){
 let ctx=null,off=localStorage.credemMute=='1',music=null,note=0;
 function beep(f,t=0.15,type='triangle',v=0.25,delay=0){if(off)return;ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ctx.currentTime+delay);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+delay+t);o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+delay);o.stop(ctx.currentTime+delay+t)}
