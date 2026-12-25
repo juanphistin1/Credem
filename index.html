@@ -301,8 +301,7 @@ async function sendInChat() {
   } catch(e) { alert(e.message); return; }
   const res = await db.from("messages").insert({sender_id:identity.id, receiver_ids:[currentChat], body, is_individual:true, attachment_url, attachment_type, attachment_name}).select("id").single();
   if (res.error) { alert("Send failed: " + res.error.message); return; }
-  if (pkg) saveSentPkg(res.data.id, pkg);
-  document.getElementById("chatInput").value = "";
+saveSentPkg(res.data.id, pkg || {text});  document.getElementById("chatInput").value = "";
   document.getElementById("chatFile").value = "";
   loadAllMessages();
 }
