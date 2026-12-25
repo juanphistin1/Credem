@@ -255,8 +255,8 @@ async function renderChatMessages() {
            (String(m.sender_id) === currentChat && receivers.includes(String(identity.id)));
   });
   if (!msgs.length) { box.innerHTML = "<p class='small'>No messages yet.</p>"; return; }
-  let html = "";
-  for (const m of msgs) {
+  let html = ""; const hiddenMsgs = JSON.parse(localStorage.getItem("credemHiddenMsgs")||"[]");
+for (const m of msgs) { if (hiddenMsgs.includes(m.id)) continue;
     const isMe = String(m.sender_id) === String(identity.id);
     let text = "", pkg = null;
     if (isMe) {
@@ -277,6 +277,7 @@ if (pkg && pkg.url) {      sealedPkgs[m.id] = pkg;
     } else if (m.attachment_url) {
       html += "<br>[Sealed file]";
     }
+       html += "<br><button onclick=\"hideMsg('"+m.id+"')\">🗑 Hide for me</button>";                 
     html += "</div>";
   }
   box.innerHTML = html;
@@ -348,7 +349,7 @@ async function makeSealFile() {
 }
 function saveSentPkg(id, pkg) {
   try { const all = JSON.parse(localStorage.getItem("credemSentPkgs")||"{}"); all[id]=pkg; localStorage.setItem("credemSentPkgs", JSON.stringify(all)); } catch(e) {}
-}
+}function hideMsg(id){try{const h=JSON.parse(localStorage.getItem("credemHiddenMsgs")||"[]");if(!h.includes(id))h.push(id);localStorage.setItem("credemHiddenMsgs",JSON.stringify(h));}catch(e){}loadAllMessages();}
 function copyFileCode() {
   const el = document.getElementById("waFileOutput");
   el.select(); navigator.clipboard.writeText(el.value);
