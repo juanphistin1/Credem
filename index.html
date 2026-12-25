@@ -1200,6 +1200,7 @@ setInterval(function(){
   document.querySelectorAll('button').forEach(function(b){
    var t=b.textContent;
    if((t.includes('Invite Friends')||t.includes('Games - Tap')||t.includes('Memory Match')||t.includes('Naija Whot'))&&!box.contains(b))box.appendChild(b);
+       if((t.includes('Invite Friends')||t.includes('Games - Tap')||t.includes('Memory Match')||t.includes('Naija Whot'))&&!b.dataset.hideFix){b.dataset.hideFix=1;b.addEventListener('click',function(){box.style.setProperty('display','none','important');});}
    if(t.includes('More')&&!b.dataset.moreFix){b.dataset.moreFix=1;b.addEventListener('click',function(){box.style.display=box.style.display==='none'?'block':'none';});}
   });
  }
