@@ -1275,15 +1275,14 @@ let box=document.createElement('div');box.id='gamesBox';box.style.display='none'
 setInterval(()=>{
 [...document.querySelectorAll('button')].forEach(b=>{
 let t=b.textContent;
-if((t.includes('Games - Tap')||t.includes('Memory Match')||t.includes('Naija Whot'))&&b.parentElement!==box)box.appendChild(b);
+if((t.includes('Games - Tap')||t.includes('Memory Match')||t.includes('Naija Whot'))&&b.parentElement!==box)box.appendChild(b);if(box.style.display=='block')b.style.display='block';
 });
 },500);
 document.addEventListener('click',e=>{
 if(e.target.textContent.trim()=='🎮 Games'){
 setTimeout(()=>{
 let pg=document.getElementById('morePage');
-if(pg){pg.innerHTML='<h3>🎮 Games</h3>';box.style.display='block';pg.appendChild(box)}
-},80);
+if(pg){if(box.parentElement!==pg){pg.innerHTML='<h3>🎮 Games</h3>';pg.appendChild(box)}box.style.display='block';box.querySelectorAll('button').forEach(b=>b.style.display='block')}},80);
 }
 });
 window.openGamesPage=function(){
