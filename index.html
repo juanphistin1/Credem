@@ -257,8 +257,7 @@ async function renderChatMessages() {
   await db.from("messages").update({seen_at:new Date().toISOString()}).eq("sender_id",currentChat).contains("receiver_ids",[identity.id]).is("seen_at",null);
   if (!msgs.length) { box.innerHTML = "<p class='small'>No messages yet.</p>"; return; }
   let html = ""; const hiddenMsgs = JSON.parse(localStorage.getItem("credemHiddenMsgs")||"[]");
-for (const m of msgs) { if (hiddenMsgs.includes(m.id)) continue;
-    const isMe = String(m.sender_id) === String(identity.id);
+for (const m of msgs) { if (hiddenMsgs.map(String).includes(String(m.id))) continue;    const isMe = String(m.sender_id) === String(identity.id);
     let text = "", pkg = null;
     if (isMe) {
       try { pkg = JSON.parse(localStorage.getItem("credemSentPkgs")||"{}")[m.id] || null; } catch(e) {}
