@@ -1194,7 +1194,7 @@ setInterval(function(){
   </script><script>
 (function(){
  var box=document.createElement('div');box.id='moreBox';box.style.display='none';
- setInterval(function(){
+ function move(){
   var d=document.getElementById('tabDashboard');
   if(d&&!box.parentElement)d.parentElement.insertBefore(box,d);
   document.querySelectorAll('button').forEach(function(b){
@@ -1202,7 +1202,9 @@ setInterval(function(){
    if((t.includes('Invite Friends')||t.includes('Games - Tap')||t.includes('Memory Match')||t.includes('Naija Whot'))&&!box.contains(b))box.appendChild(b);
    if(t.includes('More')&&!b.dataset.moreFix){b.dataset.moreFix=1;b.addEventListener('click',function(){box.style.display=box.style.display==='none'?'block':'none';});}
   });
- },50);
+ }
+ new MutationObserver(move).observe(document.documentElement,{childList:true,subtree:true});
+ move();
 })();
   </script><script>
 var allowGames=false;
