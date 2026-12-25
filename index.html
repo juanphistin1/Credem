@@ -277,8 +277,7 @@ if (pkg && pkg.url) {      sealedPkgs[m.id] = pkg;
     } else if (m.attachment_url) {
       html += "<br>[Sealed file]";
     }
-       html += "<br><button onclick=\"hideMsg('"+m.id+"')\">🗑 Hide for me</button>";                 
-    html += "</div>";
+html += "<br><button onclick=\"var h=JSON.parse(localStorage.getItem('credemHiddenMsgs')||'[]');h.push('"+m.id+"');localStorage.setItem('credemHiddenMsgs',JSON.stringify(h));this.parentElement.remove()\" style='background:none;border:none;font-size:11px;opacity:.7;padding:2px 0'>🗑 Delete for me</button>";    html += "</div>";
   }
   box.innerHTML = html;
 }
