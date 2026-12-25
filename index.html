@@ -254,6 +254,7 @@ async function renderChatMessages() {
     return (String(m.sender_id) === String(identity.id) && receivers.includes(currentChat)) ||
            (String(m.sender_id) === currentChat && receivers.includes(String(identity.id)));
   });
+  await db.from("messages").update({seen_at:new Date().toISOString()}).eq("sender_id",currentChat).contains("receiver_ids",[identity.id]).is("seen_at",null);
   if (!msgs.length) { box.innerHTML = "<p class='small'>No messages yet.</p>"; return; }
   let html = ""; const hiddenMsgs = JSON.parse(localStorage.getItem("credemHiddenMsgs")||"[]");
 for (const m of msgs) { if (hiddenMsgs.includes(m.id)) continue;
@@ -277,7 +278,8 @@ if (pkg && pkg.url) {      sealedPkgs[m.id] = pkg;
     } else if (m.attachment_url) {
       html += "<br>[Sealed file]";
     }
-html += "<br><button onclick=\"var h=JSON.parse(localStorage.getItem('credemHiddenMsgs')||'[]');h.push('"+m.id+"');localStorage.setItem('credemHiddenMsgs',JSON.stringify(h));this.parentElement.remove()\" style='background:none;border:none;font-size:11px;opacity:.7;padding:2px 0'>🗑 Delete for me</button>";    html += "</div>";
+html += isMe && m.seen_at ? "<div style='font-size:10px;opacity:.6;text-align:right'>✓✓ Seen</div>" : "";
+    html += "<br><button onclick=\"var h=JSON.parse(localStorage.getItem('credemHiddenMsgs')||'[]');h.push('"+m.id+"');localStorage.setItem('credemHiddenMsgs',JSON.stringify(h));this.parentElement.remove()\" style='background:none;border:none;font-size:11px;opacity:.7;padding:2px 0'>🗑 Delete for me</button>";    html += "</div>";
   }
   box.innerHTML = html;
 }
