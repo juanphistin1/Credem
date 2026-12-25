@@ -269,8 +269,7 @@ async function renderChatMessages() {
       } else text = plain || "[Cannot decrypt]";
     }
     html += "<div class='bubble " + (isMe ? "me" : "them") + "'>" + esc(text);
-    if (pkg) {
-      sealedPkgs[m.id] = pkg;
+if (pkg && pkg.url) {      sealedPkgs[m.id] = pkg;
       html += "<br><button onclick=\"openSealedFile(" + m.id + ",'sealedPreview" + m.id + "')\">Open File: " + esc(pkg.name) + "</button><div id='sealedPreview" + m.id + "'></div>";
     } else if (m.attachment_url && m.attachment_name !== "sealed-file.bin") {
       if ((m.attachment_type||"").startsWith("image/")) html += "<br><img class='attach' src='" + esc(m.attachment_url) + "'>";
