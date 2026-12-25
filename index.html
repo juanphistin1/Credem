@@ -1178,10 +1178,29 @@ setInterval(function(){
  if(!d||document.getElementById('dashExtra'))return;
  var x=document.createElement('div');
  x.id='dashExtra';
- x.innerHTML='<hr><h3>👤 My Profile</h3><p class="small">My ID:</p><div class="id" id="dashMyId"></div><h3>💰 Earning Tasks</h3><p>✅ Invite friends to earn coins</p><p>🎮 Play Games: Tap Tap, Memory Match, Naija Whot</p><p>📅 Daily check-in: coming next</p><h3>🏆 Earnings</h3><p class="small">Your coin balance dey for top. More earning history coming next.</p>';
- d.appendChild(x);
+x.innerHTML='<hr><h3>👤 My Profile</h3><p class="small">My ID:</p><div class="id" id="dashMyId"></div><h3>💰 Earning Tasks</h3><p>✅ Invite friends to earn coins</p><p>🎮 Play Games: Tap Tap, Memory Match, Naija Whot</p><p><a href="#" onclick="claimCheckin();return false" style="color:#22c55e;font-weight:bold">📅 Daily check-in: Claim coins 👉</a></p><p id="gameTask">🎮 Play 1 game today: +5 bonus coins</p><h3>🏆 Earnings</h3><p class="small">Your coin balance dey for top. More earning history coming next.</p>'; d.appendChild(x);
  if(id)document.getElementById('dashMyId').textContent=id.textContent;
 },1000);
+    </script><script>
+async function claimCheckin(){
+var idEl=document.getElementById('myId');
+var pid=idEl?idEl.textContent.replace('#','').trim():'';
+if(!pid){alert('Login first');return}
+var today=new Date().toISOString().slice(0,10);
+var yest=new Date(Date.now()-86400000).toISOString().slice(0,10);
+var res=await db.from('identities').select('coins,streak,last_checkin').eq('public_id',pid).single();
+if(res.error){alert(res.error.message);return}
+if(res.data.last_checkin===today){alert('Already claimed today ✅ Come back tomorrow');return}
+var streak=res.data.last_checkin===yest?((res.data.streak||0)%7)+1:1;
+var rewards=[0,5,5,10,10,15,15,50];
+var reward=rewards[streak];
+var up=await db.from('identities').update({coins:(res.data.coins||0)+reward,streak:streak,last_checkin:today}).eq('public_id',pid);
+if(up.error){alert(up.error.message);return}
+var local=parseInt(localStorage.getItem('credemCoins')||'0');
+if(local)localStorage.setItem('credemCoins',local+reward);
+alert('Day '+streak+' check-in ✅ +'+reward+' coins');
+location.reload();
+}
   </script><script>
 setInterval(function(){
  var g=document.getElementById('gName');
