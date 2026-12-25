@@ -435,10 +435,9 @@ if (identity) showApp();
     const myId = getMyId();
     if (!myId) { alert('Create your identity first'); return; }
 
-    const link = location.origin + location.pathname + '?chat=' + myId;
+const link = location.origin + location.pathname + '?chat=' + myId + '&ref=' + myId;  
     const text = 'Chat with me privately on Credem. My ID is #' + myId + '\n' + link;
-
-    if (navigator.share) {
+ if (navigator.share) {
       try { await navigator.share({ title: 'Credem Invite', text: text, url: link }); }
       catch (e) {}
     } else {
