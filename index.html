@@ -1102,6 +1102,10 @@ function play(i){if(over||turn!=0)return;let c=players[0].hand[i];if(!can(c)){ms
 function cpuLoop(){if(over||turn==0)return;setTimeout(()=>{if(over||turn==0)return;let p=players[turn],i=p.hand.findIndex(can);if(i<0){draw(p,1);msg(p.name+' draw card');turn=nextIdx(turn);render();cpuLoop();return}let c=p.hand.splice(i,1)[0];top=c;called=null;beep(450,0.08,'square',0.15);if(c.n!=20)msg(p.name+' play '+c.s+' '+c.n);afterPlay(p,c)},1000)}
 $('wDraw').onclick=()=>{if(over||turn!=0)return;draw(players[0],1);msg('You draw card');turn=nextIdx(0);render();cpuLoop()};
 $('wMode1').onclick=()=>start(2);$('wMode4').onclick=()=>start(4);$('wBack').onclick=()=>d.style.display='none';
+})();(function(){let done=false;let msg=document.getElementById('wMsg');if(!msg)return;
+new MutationObserver(()=>{let t=msg.textContent;let reward=t.includes('You na CHAMPION')?50:t.includes('CHECK UP! You win')?20:0;if(!reward){done=false;return}if(done)return;done=true;let today=new Date().toDateString();let data=JSON.parse(localStorage.whotReward||'{}');if(data.day!=today)data={day:today,plays:0};
+if(data.plays>=3){msg.textContent=t+' | Free play, reward don finish today';return}
+data.plays++;localStorage.whotReward=JSON.stringify(data);let coins=+(localStorage.credemCoins||0)+reward;localStorage.credemCoins=coins;let e=document.getElementById('dashCoins');if(e)e.textContent=coins;msg.textContent=t+' | +'+reward+' coins 🪙 | Reward win '+data.plays+'/3'}).observe(msg,{childList:true});
 })();
   (function(){
 let $=id=>document.getElementById(id);
