@@ -1335,22 +1335,23 @@ document.addEventListener('click',function(e){
   }
 },true);
 </script><script>
+let gb=document.createElement('div');
+gb.id='extraGames';
+gb.style.cssText='display:none;position:fixed;left:20px;right:20px;bottom:18px;z-index:10001';
+gb.innerHTML='<button id="goMemory2" style="display:block;width:100%;padding:15px;margin-bottom:10px;border:0;border-radius:16px;background:#ec4899;color:#fff;font-size:17px;font-weight:bold">🧠 Memory Match</button><button id="goWhot2" style="display:block;width:100%;padding:15px;border:0;border-radius:16px;background:#f59e0b;color:#000;font-size:17px;font-weight:bold">🃏 Naija Whot</button>';
+document.body.appendChild(gb);
 setInterval(()=>{
   let page=document.getElementById('gamePage');
-  if(!page||document.getElementById('goMemory'))return;
-  page.style.overflow='auto';
-  let box=document.createElement('div');
-  box.innerHTML='<button id="goMemory" style="display:block;width:100%;max-width:360px;margin:18px auto 10px;padding:16px;border:0;border-radius:16px;background:#ec4899;color:#fff;font-size:17px;font-weight:bold">🧠 Memory Match</button><button id="goWhot" style="display:block;width:100%;max-width:360px;margin:10px auto;padding:16px;border:0;border-radius:16px;background:#f59e0b;color:#000;font-size:17px;font-weight:bold">🃏 Naija Whot</button>';
-  page.appendChild(box);
-  document.getElementById('goMemory').onclick=()=>{
-    let b=[...document.querySelectorAll('button')].find(x=>x.id!=='goMemory'&&x.textContent.includes('Memory Match'));
-    if(b)b.click();
-  };
-  document.getElementById('goWhot').onclick=()=>{
-    let b=[...document.querySelectorAll('button')].find(x=>x.id!=='goWhot'&&x.textContent.includes('Naija Whot'));
-    if(b)b.click();
-  };
-},700);
+  gb.style.display=(page&&page.style.display==='block')?'block':'none';
+},500);
+document.getElementById('goMemory2').onclick=()=>{
+  let b=[...document.querySelectorAll('button')].find(x=>x.id!=='goMemory2'&&x.textContent.includes('Memory Match'));
+  if(b)b.click();
+};
+document.getElementById('goWhot2').onclick=()=>{
+  let b=[...document.querySelectorAll('button')].find(x=>x.id!=='goWhot2'&&x.textContent.includes('Naija Whot'));
+  if(b)b.click();
+};
 </script>
 </body>
 </html>
