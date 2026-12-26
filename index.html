@@ -68,6 +68,7 @@ a{color:#22c55e}
 <p id="dashName" class="small"></p>
 <p class="small">Coins: <b id="dashCoins">0</b></p>
 <p class="small" onclick="copyInvite()" style="color:#22c55e;text-decoration:underline;cursor:pointer">Invite friends to earn coins. Tap to copy invite link 📋</p>  
+  <p class="small" onclick="shareInviteWhatsApp()" style="color:#22c55e;text-decoration:underline;cursor:pointer">Share invite on WhatsApp 💬</p>
   <p class="small">Friends invited: <b id="dashFriends">0</b></p>
 </div>
 <div id="tabChats" class="hidden"><h2>Chats</h2>
@@ -1259,6 +1260,7 @@ document.addEventListener('click',function(e){
  }
 },true);
 window.copyInvite=function(){let me=JSON.parse(localStorage.credemIdentity||'null');if(!me||!me.id)return alert('No ID yet');let link=location.origin+location.pathname+'?chat='+me.id;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(()=>alert('Invite link copied: '+link)).catch(()=>prompt('Copy your invite link:',link))}else prompt('Copy your invite link:',link)};
+ window.shareInviteWhatsApp=function(){let me=JSON.parse(localStorage.credemIdentity||'null');if(!me||!me.id)return alert('No ID yet');let link=location.origin+location.pathname+'?chat='+me.id;let text=encodeURIComponent('Join me on Credem 🔐 Create account with my link and claim +50 coins: '+link);window.open('https://wa.me/?text='+text,'_blank')};
  (function(){let chat=new URLSearchParams(location.search).get('chat');let saved=JSON.parse(localStorage.credemIdentity||'null');if(chat&&!saved)localStorage.pendingInviter=chat;
 function pay(amount,text){let coins=+(localStorage.credemCoins||0)+amount;localStorage.credemCoins=coins;let e=document.getElementById('dashCoins');if(e)e.textContent=coins;alert(text)}
 async function check(){try{let me=JSON.parse(localStorage.credemIdentity||'null');if(!me||!me.id)return;let my=String(me.id);let inv=localStorage.pendingInviter;
