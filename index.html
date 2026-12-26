@@ -1355,6 +1355,141 @@ fakeInvite.textContent='Invite Friends';
 fakeInvite.style.display='none';
 document.body.appendChild(fakeInvite);
 setTimeout(()=>fakeInvite.remove(),4000);
+</script><script>
+(function(){
+  let coins=parseInt(localStorage.getItem('credemGameCoins')||'0');
+  let page=document.createElement('div');
+  page.style.cssText='display:none;position:fixed;inset:0;background:#0b1220;z-index:100000;padding:20px;overflow:auto;color:#fff';
+  page.innerHTML='<button id="closeGames" style="float:right;background:#1f2937;color:#fff;border:1px solid #374151;border-radius:50%;width:42px;height:42px;font-size:18px">✕</button><h2>🎮 Games</h2><p id="gameCoinBal" style="color:#fbbf24;font-size:18px;font-weight:bold">🪙 Game Coins: '+coins+'</p><div id="newGames"></div><div id="gameArea" style="margin-top:16px"></div>';
+  document.body.appendChild(page);
+  document.getElementById('closeGames').onclick=()=>page.style.display='none';
+  function addCoins(n){coins+=n;localStorage.setItem('credemGameCoins',coins);document.getElementById('gameCoinBal').textContent='🪙 Game Coins: '+coins}
+  let box=document.getElementById('newGames'),area=document.getElementById('gameArea');
+  function btn(t,fn){let b=document.createElement('button');b.textContent=t;b.style.cssText='display:block;width:100%;padding:18px;margin:0 0 14px;background:#1f2937;color:#fff;border:1px solid #374151;border-radius:16px;font-size:17px;text-align:left';b.onclick=()=>{area.style.cssText='display:block;position:fixed;inset:0;background:#0b1220;z-index:100002;padding:20px;overflow:auto;color:#fff';fn();addBack()};box.appendChild(b)}
+  function addBack(){if(document.getElementById('gameBack'))return;let bk=document.createElement('button');bk.id='gameBack';bk.textContent='⬅ Back to Games';bk.style.cssText='padding:10px 16px;margin-bottom:16px;border:0;border-radius:12px;background:#1f2937;color:#fff;font-weight:bold';bk.onclick=()=>{area.style.display='none';area.innerHTML=''};area.prepend(bk)}
+  setInterval(()=>{if(area.style.position==='fixed'&&area.style.display!=='none')addBack()},600);
+
+  btn('🎮 Tap Tap Challenge',()=>{
+    let score=0,time=10;
+    area.innerHTML='<h3>Tap Tap</h3><p>Score: <b id="ts">0</b> Time: <b id="tt">10</b></p><button id="tapBtn" style="width:180px;height:180px;border-radius:50%;font-size:28px;background:#7c3aed;color:#fff;border:0">TAP!</button>';
+    let iv=setInterval(()=>{time--;let tt=document.getElementById('tt');if(tt)tt.textContent=time;if(time<=0){clearInterval(iv);addCoins(score);area.innerHTML='<h3>Finished!</h3><p>Score: '+score+'</p><p>🪙 +'+score+' coins</p>'}},1000);
+    document.getElementById('tapBtn').onclick=()=>{score++;document.getElementById('ts').textContent=score};
+  });
+
+  btn('🧠 Memory Match',()=>{
+    let icons=['🍎','🍌','🍇','🍓','🍎','🍌','🍇','🍓'].sort(()=>Math.random()-.5),open=[],done=0;
+    area.innerHTML='<h3>Memory Match</h3><div id="memGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px"></div>';
+    icons.forEach(icon=>{
+      let c=document.createElement('button');c.textContent='❓';c.style.cssText='height:70px;font-size:30px;border-radius:14px;border:0;background:#374151';
+      c.onclick=()=>{if(c.textContent!=='❓'||open.length>=2)return;c.textContent=icon;open.push(c);
+        if(open.length===2){if(open[0].textContent===open[1].textContent){done+=2;open=[];if(done===8){addCoins(20);area.innerHTML+='<p>🎉 You won! 🪙 +20 coins</p>'}}else setTimeout(()=>{open.forEach(x=>x.textContent='❓');open=[]},700)}};
+      document.getElementById('memGrid').appendChild(c);
+    });
+  });
+
+  btn('🃏 Naija Whot',()=>{
+    area.innerHTML='<h3>🃏 Naija Whot</h3><button id="wCpu" style="width:100%;padding:16px;margin:8px 0;border-radius:14px;border:0;background:#7c3aed;color:#fff;font-size:16px">🤖 Play with Computer</button><button id="w4" style="width:100%;padding:16px;margin:8px 0;border-radius:14px;border:0;background:#ec4899;color:#fff;font-size:16px">👥 Play with Chike, Ada & Sibi</button><div id="whotBox"></div>';
+    document.getElementById('wCpu').onclick=()=>tournament(['You','Computer']);
+    document.getElementById('w4').onclick=()=>tournament(['You','Chike','Ada','Sibi']);
+  });
+
+  function tournament(names){
+    let alive=names.slice();playRound();
+    function deck(){let shapes=['●','▲','■','✚','★'],nums=[1,2,3,4,5,7,8,10,11,12,13,14],d=[];shapes.forEach(s=>nums.forEach(n=>d.push({s:s,n:n})));for(let i=0;i<5;i++)d.push({s:'WHOT',n:20});return d.sort(()=>Math.random()-.5)}
+    function playRound(){
+      let wbox=document.getElementById('whotBox'),d=deck();
+      let players=alive.map(name=>({name:name,hand:d.splice(0,5)}));
+      let top=d.pop();while(top.n===20){d.unshift(top);top=d.pop()}
+      let demand=null,turn=0,over=false;
+      let stage=alive.length===4?'Round 1':alive.length===3?'Semi Final':'Final';
+      speak(stage+'! Your turn, play card!');
+      wbox.innerHTML='<h4>'+stage+' • '+alive.join(', ')+'</h4><p id="wMsg"></p><p id="wTop" style="font-size:20px"></p><div id="wCounts"></div><h4>Your cards</h4><div id="wHand"></div><button id="wDraw" style="width:100%;padding:14px;margin-top:10px;border-radius:12px;border:0;background:#f59e0b;font-weight:bold">🂠 Go Market (Draw)</button>';
+      let msg=t=>document.getElementById('wMsg').textContent=t;
+      function draw(p,n){for(let i=0;i<n;i++){if(!d.length)d=deck();p.hand.push(d.pop())}}
+      function playable(c){return c.n===20||c.n===top.n||c.s===(demand||top.s)}
+      function render(){
+        document.getElementById('wTop').innerHTML='Top: <b>'+top.n+' '+top.s+'</b>'+(demand?' Need: <b>'+demand+'</b>':'');
+        document.getElementById('wCounts').innerHTML=players.map((p,i)=>'<p>'+(i===turn?'👉 ':'')+p.name+': '+p.hand.length+' cards</p>').join('');
+        let hand=document.getElementById('wHand');hand.innerHTML='';
+        players[0].hand.forEach((c,i)=>{let b=document.createElement('button');b.textContent=c.n+' '+c.s;b.style.cssText='padding:14px 10px;margin:4px;border-radius:12px;border:0;background:'+(playable(c)?'#fff':'#9ca3af')+';font-size:16px;font-weight:bold';b.onclick=()=>{if(turn!==0||over)return;if(!playable(c)){msg('❌ Card no match');speak('Ah ah, card no match!');return}play(0,i)};hand.appendChild(b)});
+      }
+      function next(skip){turn=(turn+1+(skip||0))%players.length;render();if(!over&&turn!==0)setTimeout(ai,1000);if(!over&&turn===0)speak('Your turn!')}
+      function play(pi,ci){
+        let p=players[pi],c=p.hand.splice(ci,1)[0];top=c;demand=null;msg(p.name+' played '+c.n+' '+c.s);
+        if(p.hand.length===0){checkUp(p);return}
+        if(c.n===20){speak(p.name+' played Whot!');if(pi===0){chooseShape();return}demand=['●','▲','■','✚','★'][Math.floor(Math.random()*5)];msg(p.name+' played WHOT! Need '+demand);next(0);return}
+        if(c.n===1){speak('Hold On!');msg('Hold On! Next player skipped');next(1);return}
+        if(c.n===8){speak('Suspension!');msg('Suspension! Next player skipped');next(1);return}
+        if(c.n===2||c.n===5){let victim=players[(turn+1)%players.length],n=c.n===2?2:3;speak(n===2?'Pick Two!':'Pick Three!');draw(victim,n);msg('Pick '+n+'! '+victim.name+' drew '+n);next(1);return}
+        if(c.n===14){speak('General Market! Everybody draw one!');players.forEach((x,i)=>{if(i!==pi)draw(x,1)});msg('General Market! Everybody else drew 1');render();if(pi!==0)setTimeout(ai,1000);return}
+        speak(p.name+' played '+c.n+'!');next(0);
+      }
+      function chooseShape(){speak('Choose shape!');let hand=document.getElementById('wHand');hand.innerHTML='<p>Choose shape:</p>';['●','▲','■','✚','★'].forEach(s=>{let b=document.createElement('button');b.textContent=s;b.style.cssText='padding:14px;margin:4px;border-radius:12px;border:0;background:#fff;font-size:20px';b.onclick=()=>{demand=s;msg('You need '+s);speak('Shape changed!');next(0)};hand.appendChild(b)})}
+      function ai(){if(over||turn===0)return;let p=players[turn],idx=p.hand.findIndex(playable);if(idx<0){draw(p,1);msg(p.name+' went to market');speak(p.name+', go to market!');next(0);return}play(turn,idx)}
+      document.getElementById('wDraw').onclick=()=>{if(turn!==0||over)return;draw(players[0],1);msg('You went to market');speak('You, go to market!');next(0)};
+      function checkUp(winner){
+        over=true;speak('Check Up! '+winner.name+' finished!');
+        let totals=players.map(p=>({name:p.name,total:p.hand.reduce((a,c)=>a+c.n,0)}));
+        let html='<h3>🗣️ CHECK UP! '+winner.name+' finished!</h3>'+totals.map(t=>'<p>'+t.name+': '+t.total+' points</p>').join('');
+        if(alive.length===2){
+          setTimeout(()=>speak('Champion! '+winner.name+'! Congratulations!'),1200);
+          html+='<h2>🏆 CHAMPION: '+winner.name+' 🎉🎊</h2><p style="font-size:28px">🎉🏆🎊🥳🎉</p>';
+          if(winner.name==='You'){addCoins(50);html+='<p>🪙 +50 Champion coins!</p>'}
+          wbox.innerHTML=html;return;
+        }
+        let out=totals.filter(t=>t.name!==winner.name).sort((a,b)=>b.total-a.total)[0];
+        alive=alive.filter(n=>n!==out.name);
+        setTimeout(()=>speak(out.name+' eliminated! Biggest card total!'),1200);
+        html+='<p>❌ <b>'+out.name+'</b> eliminated with biggest total: '+out.total+'</p><button id="wNext" style="width:100%;padding:16px;border-radius:14px;border:0;background:#22c55e;color:#fff;font-weight:bold">▶ Continue: '+(alive.length===3?'Semi Final':'Final')+'</button>';
+        wbox.innerHTML=html;document.getElementById('wNext').onclick=playRound;
+      }
+      msg('Your turn. Match shape or number.');render();
+    }
+  }
+
+  document.addEventListener('click',function(e){
+    let b=e.target.closest('button');if(!b)return;
+    let t=b.textContent.trim();
+    if(t.includes('Games')&&!t.includes('Tap')&&t.length<20){e.preventDefault();e.stopPropagation();page.style.display='block'}
+  },true);
+
+  let ctx=null,playing=false,timer=null,step=0;
+  let notes=[523,587,659,784,880,784,659,587,523,440,523,587];
+  function tone(freq,dur,vol){
+    if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==='suspended')ctx.resume();
+    let o=ctx.createOscillator(),g=ctx.createGain(),v=ctx.createOscillator(),vg=ctx.createGain();
+    o.type='sine';o.frequency.value=freq;v.frequency.value=5;vg.gain.value=4;
+    v.connect(vg);vg.connect(o.frequency);
+    g.gain.setValueAtTime(0,ctx.currentTime);
+    g.gain.linearRampToValueAtTime(vol,ctx.currentTime+0.08);
+    g.gain.linearRampToValueAtTime(0,ctx.currentTime+dur);
+    o.connect(g);g.connect(ctx.destination);
+    o.start();v.start();o.stop(ctx.currentTime+dur);v.stop(ctx.currentTime+dur);
+  }
+  function speak(text){
+    if(!playing||!window.speechSynthesis)return;
+    speechSynthesis.cancel();
+    let u=new SpeechSynthesisUtterance(text);
+    u.lang='en-NG';u.rate=0.95;u.pitch=1.1;
+    let voices=speechSynthesis.getVoices();
+    let v=voices.find(x=>x.lang.startsWith('en-NG'))||voices.find(x=>x.lang.startsWith('en-GB'))||voices.find(x=>x.lang.startsWith('en'));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }
+  let mb=document.createElement('button');
+  mb.textContent='🔕';
+  mb.style.cssText='position:fixed;right:16px;bottom:90px;z-index:100003;width:44px;height:44px;border-radius:50%;border:0;background:#7c3aed;color:#fff;font-size:18px;box-shadow:0 4px 14px #0008';
+  document.body.appendChild(mb);
+  mb.onclick=function(e){
+    e.stopPropagation();
+    if(!playing){playing=true;mb.textContent='🔊';tone(notes[0],0.9,0.08);timer=setInterval(()=>{step=(step+1)%notes.length;tone(notes[step],0.9,0.07)},950);speak('Sound on!')}
+    else{playing=false;mb.textContent='🔕';clearInterval(timer);if(window.speechSynthesis)speechSynthesis.cancel()}
+  };
+  document.addEventListener('click',function(e){
+    if(e.target.closest('button')&&e.target!==mb&&playing)tone(700,0.12,0.04);
+  });
+})();
 </script>
 </body>
 </html>
