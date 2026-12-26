@@ -1355,16 +1355,17 @@ fakeInvite.textContent='Invite Friends';
 fakeInvite.style.display='none';
 document.body.appendChild(fakeInvite);
 setTimeout(()=>fakeInvite.remove(),4000);
-</script><script>
+</script>
+  <script>
 (function(){
   let coins=parseInt(localStorage.getItem('credemGameCoins')||'0');
   let page=document.createElement('div');
   page.style.cssText='display:none;position:fixed;inset:0;background:#0b1220;z-index:100000;padding:20px;overflow:auto;color:#fff';
   page.innerHTML='<button id="closeGames" style="float:right;background:#1f2937;color:#fff;border:1px solid #374151;border-radius:50%;width:42px;height:42px;font-size:18px">✕</button><h2>🎮 Games</h2><p id="gameCoinBal" style="color:#fbbf24;font-size:18px;font-weight:bold">🪙 Game Coins: '+coins+'</p><div id="newGames"></div><div id="gameArea" style="margin-top:16px"></div>';
   document.body.appendChild(page);
-  document.getElementById('closeGames').onclick=()=>page.style.display='none';
-  function addCoins(n){coins+=n;localStorage.setItem('credemGameCoins',coins);document.getElementById('gameCoinBal').textContent='🪙 Game Coins: '+coins}
-  let box=document.getElementById('newGames'),area=document.getElementById('gameArea');
+  page.querySelector('#closeGames').onclick=()=>page.style.display='none';
+  function addCoins(n){coins+=n;localStorage.setItem('credemGameCoins',coins);page.querySelector('#gameCoinBal').textContent='🪙 Game Coins: '+coins}
+  let box=page.querySelector('#newGames'),area=page.querySelector('#gameArea');
   function btn(t,fn){let b=document.createElement('button');b.textContent=t;b.style.cssText='display:block;width:100%;padding:18px;margin:0 0 14px;background:#1f2937;color:#fff;border:1px solid #374151;border-radius:16px;font-size:17px;text-align:left';b.onclick=()=>{area.style.cssText='display:block;position:fixed;inset:0;background:#0b1220;z-index:100002;padding:20px;overflow:auto;color:#fff';fn();addBack()};box.appendChild(b)}
   function addBack(){if(document.getElementById('gameBack'))return;let bk=document.createElement('button');bk.id='gameBack';bk.textContent='⬅ Back to Games';bk.style.cssText='padding:10px 16px;margin-bottom:16px;border:0;border-radius:12px;background:#1f2937;color:#fff;font-weight:bold';bk.onclick=()=>{area.style.display='none';area.innerHTML=''};area.prepend(bk)}
   setInterval(()=>{if(area.style.position==='fixed'&&area.style.display!=='none')addBack()},600);
@@ -1490,6 +1491,7 @@ setTimeout(()=>fakeInvite.remove(),4000);
     if(e.target.closest('button')&&e.target!==mb&&playing)tone(700,0.12,0.04);
   });
 })();
+                                                                  </script>
 </script>
 </body>
 </html>
