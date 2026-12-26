@@ -62,7 +62,7 @@ function openFallingCoins(){
 }
 setInterval(()=>{
   if(document.getElementById('fallingCoinsBtn'))return;
-  let tap=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Games'));
+  let tap=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Tap')
 if(!tap)return;
 let btn=document.createElement('button');  btn.id='fallingCoinsBtn';
   btn.textContent='🪙 Falling Coins';
