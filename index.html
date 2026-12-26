@@ -1342,8 +1342,7 @@ gb.innerHTML='<button id="goMemory2" style="display:block;width:100%;padding:15p
 document.body.appendChild(gb);
 setInterval(()=>{
   let page=document.getElementById('gamePage');
-  gb.style.display=(page&&page.style.display==='block')?'block':'none';
-},500);
+gb.style.display=(page&&getComputedStyle(page).display!=='none')?'block':'none';},500);
 document.getElementById('goMemory2').onclick=()=>{
   let b=[...document.querySelectorAll('button')].find(x=>x.id!=='goMemory2'&&x.textContent.includes('Memory Match'));
   if(b)b.click();
