@@ -60,3 +60,14 @@ function openFallingCoins(){
     },1000);
   };
 }
+setInterval(()=>{
+  if(document.getElementById('fallingCoinsBtn'))return;
+  let tap=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Tap Tap'));
+  if(!tap)return;
+  let btn=document.createElement('button');
+  btn.id='fallingCoinsBtn';
+  btn.textContent='🪙 Falling Coins';
+  btn.style.cssText=tap.style.cssText;
+  btn.onclick=openFallingCoins;
+  tap.after(btn);
+},500);
