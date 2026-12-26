@@ -1316,6 +1316,39 @@ if(g)g.click();
   more.title='More';
   more.style.cssText+=';position:fixed;left:14px;bottom:150px;width:48px;height:48px;min-width:48px;padding:0;margin:0;border-radius:50%;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;background:#1f2937;color:#fff;border:1px solid #374151;box-shadow:0 4px 16px #0007;z-index:99999';
 })();
+</script><script>
+(function(){
+  let page=document.createElement('div');
+  page.id='cleanGamesPage';
+  page.style.cssText='display:none;position:fixed;inset:0;background:#0b1220;z-index:100000;padding:20px;overflow:auto';
+  page.innerHTML='<button id="closeGames" style="float:right;background:#1f2937;color:#fff;border:1px solid #374151;border-radius:50%;width:42px;height:42px;font-size:18px">✕</button><h2 style="color:#fff;margin:10px 0 20px">🎮 Games</h2><div id="cleanGamesList"></div>';
+  document.body.appendChild(page);
+  page.querySelector('#closeGames').onclick=()=>page.style.display='none';
+
+  function collect(){
+    let list=page.querySelector('#cleanGamesList');
+    [...document.querySelectorAll('button')].forEach(b=>{
+      let t=b.textContent;
+      if((t.includes('Tap Tap')||t.includes('Memory Match')||t.includes('Naija Whot')) && b.parentElement!==list){
+        b.style.cssText='display:block;width:100%;padding:18px;margin:0 0 14px;background:#1f2937;color:#fff;border:1px solid #374151;border-radius:16px;font-size:17px;text-align:left';
+        list.appendChild(b);
+      }
+    });
+    let box=document.getElementById('moreBox');
+    if(box) box.style.display='none';
+  }
+  setInterval(collect,700); collect();
+
+  document.addEventListener('click',function(e){
+    let b=e.target.closest('button'); if(!b) return;
+    let t=b.textContent.trim();
+    if(t.includes('Games') && !t.includes('Tap') && t.length<20){
+      e.preventDefault(); e.stopPropagation();
+      collect();
+      page.style.display='block';
+    }
+  },true);
+})();
 </script>
 </body>
 </html>
