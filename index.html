@@ -1307,17 +1307,15 @@ if(g)g.click();
 },150);
 };
 })();
-</script><script>
+</script>
+<script>
 (function(){
-  let more=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('More'));
-  if(!more) return;
-  let wrap=more.parentElement;
-  if(wrap && wrap.querySelectorAll('button').length===1){
-    wrap.style.cssText+=';background:transparent!important;box-shadow:none!important;border:none!important;padding:0!important;margin:0!important;width:auto!important;height:auto!important';
-  }
+  let more=[...document.querySelectorAll('button')].find(x=>['More','☰ More'].includes(x.textContent.trim()));
+  if(!more || more.querySelector('button')) return;
   more.innerHTML='☰';
   more.title='More';
-  more.style.cssText+=';position:fixed;left:14px;bottom:86px;width:48px;height:48px;min-width:48px;padding:0;margin:0;border-radius:50%;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;background:#1f2937;color:#fff;border:1px solid #374151;box-shadow:0 4px 16px #0007;z-index:9998';
+  more.style.cssText+=';position:fixed;left:14px;bottom:150px;width:48px;height:48px;min-width:48px;padding:0;margin:0;border-radius:50%;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;background:#1f2937;color:#fff;border:1px solid #374151;box-shadow:0 4px 16px #0007;z-index:99999';
 })();
-</script></body>
+</script>
+</body>
 </html>
