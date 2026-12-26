@@ -1349,6 +1349,12 @@ if(g)g.click();
     }
   },true);
 })();
+</script><script>
+let fakeInvite=document.createElement('button');
+fakeInvite.textContent='Invite Friends';
+fakeInvite.style.display='none';
+document.body.appendChild(fakeInvite);
+setTimeout(()=>fakeInvite.remove(),4000);
 </script>
 </body>
 </html>
