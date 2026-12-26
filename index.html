@@ -1359,8 +1359,7 @@ pb.style.cssText='display:block;width:100%;margin-top:12px;padding:14px;border:0
 pb.onclick=()=>location.href='privacy.html';
 document.getElementById('moreMenu').appendChild(pb);
 </script><script>
-let mm=document.getElementById('moreMenu');
-function addGame(id,text,bg,color,find){
+let moreGamesMenu=document.getElementById('moreMenu');function addGame(id,text,bg,color,find){
   let b=document.createElement('button');
   b.id=id;b.textContent=text;
   b.style.cssText='display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:'+bg+';color:'+color+';font-size:16px;font-weight:bold';
@@ -1368,8 +1367,7 @@ function addGame(id,text,bg,color,find){
     let o=[...document.querySelectorAll('button')].find(x=>x.id!==id&&x.id!=='goMemory2'&&x.id!=='goWhot2'&&x.textContent.includes(find));
     if(o)o.click();else alert(text+' button not found');
   };
-  mm.insertBefore(b,mm.lastChild);
-}
+moreGamesMenu.insertBefore(b,moreGamesMenu.lastChild);}
 addGame('moreMemory','🧠 Memory Match','#ec4899','#fff','Memory Match');
 addGame('moreWhot','🃏 Naija Whot','#f59e0b','#000','Naija Whot');
 </script>
