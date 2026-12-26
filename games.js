@@ -62,11 +62,10 @@ function openFallingCoins(){
 }
 setInterval(()=>{
   if(document.getElementById('fallingCoinsBtn'))return;
-  let tap=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Tap')
-if(!tap)return;
-let btn=document.createElement('button');  btn.id='fallingCoinsBtn';
-  btn.textContent='🪙 Falling Coins';
-  btn.style.cssText=tap.style.cssText;
-  btn.onclick=openFallingCoins;
-  tap.after(btn);
+  let btn=document.createElement('button');
+btn.id='fallingCoinsBtn';
+btn.textContent='🪙 Falling Coins';
+btn.style.cssText='position:fixed;right:16px;bottom:150px;z-index:9999;background:#16a34a;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:bold';
+btn.onclick=openFallingCoins;
+document.body.appendChild(btn);
 },500);
