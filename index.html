@@ -70,6 +70,18 @@ a{color:#22c55e}
 <p class="small" onclick="copyInvite()" style="color:#22c55e;text-decoration:underline;cursor:pointer">Invite friends to earn coins. Tap to copy invite link 📋</p>  
   <p class="small" onclick="shareInviteWhatsApp()" style="color:#22c55e;text-decoration:underline;cursor:pointer">Share invite on WhatsApp 💬</p>
   <p class="small">Friends invited: <b id="dashFriends">0</b></p>
+  <div id="guideBox" style="border:1px solid #22c55e;border-radius:10px;padding:10px;margin-top:10px;text-align:left">
+<p class="small"><b>New to Credem? Start here 👇</b></p>
+<p class="small">🔐 <b>Seal Secret:</b> Lock a message for one specific person ID. Only they can open it, even on WhatsApp.</p>
+<p class="small">🔤 <b>Encode:</b> Scramble text with a key. Anyone with the text + correct key can decode it.</p>
+<p class="small">⏰ <b>Timed Secret:</b> Encode a message/revelation now, it opens at a future time you schedule. Optional expiry.</p>
+<p class="small">📁 <b>Secret File:</b> Seal a file/photo for one specific person.</p>
+<p class="small">💬 <b>Chats & Groups:</b> Private encrypted chat inside Credem.</p>
+<p class="small">🎮 <b>Games & Coins:</b> Play, check in daily, invite friends to earn coins.</p>
+<p class="small"><b>Remember: Seal = for who. Encode = with which key. Timed = opens when.</b></p>
+<button class="secondary" onclick="localStorage.guideDone='1';document.getElementById('guideBox').style.display='none'">Got it ✅</button>
+</div>
+<script>if(localStorage.guideDone)document.getElementById('guideBox').style.display='none'</script>
 </div>
 <div id="tabChats" class="hidden"><h2>Chats</h2>
 <div id="chatList">Loading...</div>
