@@ -230,9 +230,7 @@ function humanPlay(i){
  playCard(0,i);
 } let gmWait=false,contFor=-1;
 function humanDraw(){
-if(gmWait){gmWait=false;drawCards(0,1);msg('You collect 1');render();let s=window.gmStep;window.gmStep=null;setTimeout(()=>{if(s)s();else{busy=false;render();maybeAI()}},1400);return} if(busy||turn!=0)return; if(pending>0){drawCards(0,pending);msg('You pick '+pending);pending=0;endTurn();return} drawCards(0,1);msg('You pick 1 from market');endTurn(); if(pending){let n=pending;pending=0;pendingNum=0;drawCards(0,n);msg('You collect '+n)}
- else{drawCards(0,1);msg('You go market')}
- if(contFor==0){contFor=-1;speakPlayer(0,'Continue');msg('You: Continue')}
+if(gmWait){gmWait=false;drawCards(0,1);msg('You collect 1');render();let s=window.gmStep;window.gmStep=null;setTimeout(()=>{if(s)s();else{busy=false;render();maybeAI()}},1400);return} if(busy||turn!=0)return; if(pending>0){drawCards(0,pending);msg('You pick '+pending);pending=0;pendingNum=0;render();setTimeout(()=>nextTurn(1),1400);return}else{drawCards(0,1);msg('You go market')} if(contFor==0){contFor=-1;speakPlayer(0,'Continue');msg('You: Continue')}
  render();setTimeout(()=>nextTurn(1),1600);
 }
 function playCard(i,idx){
