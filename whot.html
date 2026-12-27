@@ -2,37 +2,35 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Whot Tournament</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:Arial,sans-serif;background:#5a3418;color:#fff;overflow:hidden}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;font-family:Arial;background:#5a3418;color:#fff;overflow:hidden}
 #menu{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle,#2e7d32,#14532d);padding:20px;text-align:center}
 #menu h1{font-size:44px;margin:0}
 .btn{background:#facc15;color:#111;border:0;border-radius:14px;padding:16px 22px;font-size:19px;font-weight:bold;width:min(340px,90vw)}
 #game{display:none;height:100dvh;position:relative;background:radial-gradient(ellipse at center,#a16207,#713f12 55%,#451a03)}
-#topbar{position:absolute;top:6px;left:6px;right:6px;display:flex;justify-content:space-between;gap:5px;z-index:5}
+#topbar{position:absolute;top:6px;left:6px;right:6px;display:flex;justify-content:space-between;gap:5px;z-index:9}
 .small{background:#111c;color:#fff;border:1px solid #fff6;border-radius:10px;padding:7px 8px;font-weight:bold;font-size:13px}
 #stage{font-weight:bold;background:#111c;padding:8px 10px;border-radius:10px;font-size:13px}
 .player{position:absolute;text-align:center;z-index:3;min-width:86px}
 .player .name{background:#111d;border-radius:20px;padding:5px 10px;font-weight:bold;display:inline-block}
 .player.turn .name{background:#facc15;color:#111;box-shadow:0 0 18px #facc15}
-.bubble{background:#fff;color:#111;border-radius:12px;padding:4px 8px;font-size:13px;font-weight:bold;margin-top:4px;min-height:24px}
-.backs{font-size:24px;letter-spacing:-8px;margin-top:2px}
-#p1{left:4px;top:38%} #p2{top:48px;left:50%;transform:translateX(-50%)} #p3{right:4px;top:38%}
-#center{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);display:flex;gap:18px;align-items:center;z-index:2}
+.bubble{background:#fff;color:#111;border-radius:12px;padding:4px 8px;font-size:13px;font-weight:bold;margin-top:4px}
+.backs{font-size:24px;letter-spacing:-8px}
+#p1{left:4px;top:36%}#p2{top:48px;left:50%;transform:translateX(-50%)}#p3{right:4px;top:36%}
+#center{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);display:flex;gap:18px;align-items:center}
 .pile{text-align:center;font-weight:bold}
-.card{width:72px;height:104px;background:#fff;border-radius:10px;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 10px #0008;border:3px solid #ddd;position:relative;flex:0 0 auto}
+.card{width:72px;height:104px;background:#fff;border-radius:10px;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 10px #0008;border:3px solid #ddd;position:relative;flex:0 0 auto;cursor:pointer}
 .card .num{position:absolute;top:4px;left:7px;font-size:19px;font-weight:bold}
 .card .sym{font-size:42px;line-height:1}
 .card .shape{font-size:11px;font-weight:bold;text-transform:uppercase}
-.card.playable{border-color:#22c55e;transform:translateY(-10px)}
-.card:active{transform:scale(.96)}
-#marketCard{background:#b91c1c;color:#fff;font-size:17px;font-weight:bold;cursor:pointer}
-#msg{position:absolute;left:50%;top:63%;transform:translateX(-50%);width:94%;text-align:center;font-weight:bold;text-shadow:0 2px 3px #000;z-index:4}
-#you{position:absolute;bottom:0;left:0;right:0;text-align:center;padding-bottom:8px;z-index:4}
-#hand{display:flex;gap:7px;overflow-x:auto;padding:16px 10px 8px;justify-content:flex-start}
-@media(min-width:700px){#hand{justify-content:center}.card{width:82px;height:118px}}
+.card.playable{border-color:#22c55e;transform:translateY(-10px);box-shadow:0 0 14px #22c55e}
+#marketCard{background:#b91c1c;color:#fff;font-size:17px;font-weight:bold}
+#msg{position:absolute;left:50%;top:60%;transform:translateX(-50%);width:94%;text-align:center;font-weight:bold;text-shadow:0 2px 3px #000;z-index:4}
+#you{position:absolute;bottom:2px;left:0;right:0;text-align:center;z-index:6}
+#hand{display:flex;gap:7px;overflow-x:auto;padding:14px 10px 6px}
 .modal{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:18px}
 .box{background:#fff;color:#111;border-radius:18px;padding:22px;width:min(420px,95vw);text-align:center}
 .shapes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -40,7 +38,6 @@ body{margin:0;font-family:Arial,sans-serif;background:#5a3418;color:#fff;overflo
 </style>
 </head>
 <body>
-
 <div id="menu">
 <h1>🃏 WHOT</h1>
 <p>2 Players: Check up win<br>4 Players: Tournament elimination, Star x2</p>
@@ -48,7 +45,6 @@ body{margin:0;font-family:Arial,sans-serif;background:#5a3418;color:#fff;overflo
 <button class="btn" onclick="startGame(4)">🏆 Tournament: Ik, Theresa, Onyi</button>
 <button class="btn" id="musicBtnMenu" onclick="toggleMusic()">🎶 Flute Music: Off</button>
 </div>
-
 <div id="game">
 <div id="topbar">
 <button class="small" onclick="location.reload()">⬅ Menu</button>
@@ -56,78 +52,123 @@ body{margin:0;font-family:Arial,sans-serif;background:#5a3418;color:#fff;overflo
 <button class="small" id="soundBtn" onclick="toggleSound()">🔊 Voice</button>
 <button class="small" id="musicBtn" onclick="toggleMusic()">🎶 Off</button>
 </div>
-
-<div class="player" id="p1"></div>
-<div class="player" id="p2"></div>
-<div class="player" id="p3"></div>
-
+<div class="player" id="p1"></div><div class="player" id="p2"></div><div class="player" id="p3"></div>
 <div id="center">
 <div class="pile"><div class="card" id="marketCard" onclick="humanDraw()">MARKET<br><span id="marketCount"></span></div></div>
 <div class="pile"><div id="topCard"></div><div id="need"></div></div>
 </div>
-
 <div id="msg"></div>
-
-<div id="you">
-<div class="player" style="position:static" id="p0"></div>
-<div id="hand"></div>
+<div id="you"><div class="player" style="position:static" id="p0"></div><div id="hand"></div></div>
 </div>
-</div>
-
-<div class="modal" id="shapeModal"><div class="box">
-<h2>Whot! Choose shape</h2>
-<div class="shapes">
+<div class="modal" id="shapeModal"><div class="box"><h2>Whot! Choose shape</h2><div class="shapes">
 <button onclick="chooseShape('circle')">● Circle</button>
 <button onclick="chooseShape('triangle')">▲ Triangle</button>
 <button onclick="chooseShape('cross')">✚ Cross</button>
 <button onclick="chooseShape('square')">■ Square</button>
 <button onclick="chooseShape('star')">★ Star</button>
 </div></div></div>
-
 <div class="modal" id="resultModal"><div class="box">
 <h2 id="resultTitle"></h2><div id="resultText"></div><br>
-<button class="btn" id="resultBtn"></button>
-</div></div>
-
+<button class="btn" id="resultBtn"></button></div></div>
 <script>
 const SHAPES={circle:['●','#dc2626'],triangle:['▲','#16a34a'],cross:['✚','#2563eb'],square:['■','#9333ea'],star:['★','#ea580c'],whot:['WHOT','#111']};
-let players=[],deck=[],discard=[],turn=0,pending=0,pendingNum=0,needShape='',mode=4,sound=true,busy=false,roundNo=1,lastWords={};
-
-// Sweet flute background music, generated offline
+let players=[],deck=[],discard=[],turn=0,pending=0,pendingNum=0,needShape='',mode=4,sound=true,busy=false,lastWords={};
 let musicOn=false,audioCtx=null,musicTimer=null,notePos=0;
-const melody=[523.25,587.33,659.25,783.99,659.25,587.33,523.25,0,440,523.25,587.33,659.25,587.33,523.25,440,0,392,440,523.25,587.33,523.25,440,392,0,329.63,392,440,523.25,440,392,329.63,0];
+const melody=[523,587,659,784,659,587,523,0,440,523,587,659,587,523,440,0,392,440,523,587,523,440,392,0];
 function toggleMusic(){
  musicOn=!musicOn;
- document.getElementById('musicBtn').textContent=musicOn?'🎶 On':'🎶 Off';
- document.getElementById('musicBtnMenu').textContent=musicOn?'🎶 Flute Music: On':'🎶 Flute Music: Off';
+ musicBtn.textContent=musicOn?'🎶 On':'🎶 Off';
+ musicBtnMenu.textContent=musicOn?'🎶 Flute Music: On':'🎶 Flute Music: Off';
  if(musicOn){
-  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  audioCtx.resume();playFluteNote();
-  musicTimer=setInterval(playFluteNote,620);
+  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  audioCtx.resume();playNote();musicTimer=setInterval(playNote,620);
  }else clearInterval(musicTimer);
 }
-function playFluteNote(){
- let freq=melody[notePos++%melody.length];
- if(!freq||!musicOn)return;
- let t=audioCtx.currentTime;
- let osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
- let vib=audioCtx.createOscillator(),vibGain=audioCtx.createGain();
- osc.type='sine';osc.frequency.value=freq;
- vib.frequency.value=5;vibGain.gain.value=4;
- vib.connect(vibGain);vibGain.connect(osc.frequency);
- gain.gain.setValueAtTime(0,t);
- gain.gain.linearRampToValueAtTime(.10,t+.08);
- gain.gain.exponentialRampToValueAtTime(.001,t+.58);
- osc.connect(gain);gain.connect(audioCtx.destination);
- osc.start(t);vib.start(t);osc.stop(t+.6);vib.stop(t+.6);
+function playNote(){
+ let f=melody[notePos++%melody.length];if(!f||!musicOn)return;
+ let t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain(),v=audioCtx.createOscillator(),vg=audioCtx.createGain();
+ o.type='sine';o.frequency.value=f;v.frequency.value=5;vg.gain.value=4;
+ v.connect(vg);vg.connect(o.frequency);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.08);
+ g.gain.exponentialRampToValueAtTime(.001,t+.58);
+ o.connect(g);g.connect(audioCtx.destination);
+ o.start(t);v.start(t);o.stop(t+.6);v.stop(t+.6);
 }
-
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function makeDeck(){
- let d=[];
- const add=(s,nums)=>nums.forEach(n=>d.push({shape:s,num:n}));
+ let d=[],add=(s,n)=>n.forEach(x=>d.push({shape:s,num:x}));
  add('circle',[1,2,3,4,5,7,8,10,11,12,13,14]);
  add('triangle',[1,2,3,4,5,7,8,10,11,12,13,14]);
  add('cross',[1,2,3,5,7,10,11,13,14]);
  add('square',[1,2,3,5,7,10,11,13,14]);
  add('star',[1,2,3,4,5,7,8]);
- for(let i=0;i<5;i++)d.push({shape:'
+ for(let i=0;i<5;i++)d.push({shape:'whot',num:20});
+ return shuffle(d);
+}
+function activeIdx(){return players.map((p,i)=>p.active?i:-1).filter(i=>i>=0)}
+function startGame(m){
+ mode=m;
+ players=[
+ {name:'You',human:true,hand:[],active:true,pitch:1.1},
+ {name:'Ik',hand:[],active:true,pitch:.65},
+ {name:'Theresa',hand:[],active:m==4,pitch:1.35},
+ {name:'Onyi',hand:[],active:m==4,pitch:1.55}];
+ menu.style.display='none';game.style.display='block';deal();
+}
+function deal(){
+ deck=makeDeck();discard=[];pending=0;pendingNum=0;needShape='';lastWords={};busy=false;
+ players.forEach(p=>p.hand=[]);
+ let n=mode==2?6:5;
+ for(let r=0;r<n;r++)activeIdx().forEach(i=>players[i].hand.push(deck.pop()));
+ let f=deck.pop();
+ while([20,2,5].includes(f.num)){deck.unshift(f);f=deck.pop()}
+ discard.push(f);turn=0;
+ let s=mode==2?'You vs Ik':activeIdx().length==4?'Round 1':activeIdx().length==3?'Semi Final':'Final';
+ stage.textContent=s;msg(s+'. Your turn');
+ if(mode==4)say(s,1.8);
+ render();
+}
+function top(){return discard[discard.length-1]}
+function playable(c){
+ if(pending)return c.num==pendingNum;
+ if(c.num==20)return true;
+ if(needShape)return c.shape==needShape;
+ return c.shape==top().shape||c.num==top().num;
+}
+function cardHTML(c,can,idx){
+ let s=SHAPES[c.shape];
+ return `<div class="card ${can?'playable':''}" ${idx>=0?`onclick="humanPlay(${idx})"`:''} style="color:${s[1]}"><div class="num">${c.num}</div><div class="sym">${s[0]}</div><div class="shape">${c.shape}</div></div>`;
+}
+function render(){
+ marketCount.textContent=deck.length;
+ topCard.innerHTML=cardHTML(top(),false,-1);
+ need.textContent=pending?'Pick '+pending+' or defend':needShape?'Need '+needShape:'';
+ function toggleSound(){
+ sound=!sound;
+ soundBtn.textContent=sound?'🔊 Voice':'🔇 Voice';
+ if(!sound)speechSynthesis.cancel();
+}
+function say(t,p){
+ if(!sound||!window.speechSynthesis)return;
+ let u=new SpeechSynthesisUtterance(t);
+ u.pitch=p||1;u.rate=.95;u.lang='en-NG';
+ speechSynthesis.speak(u);
+}
+function speakPlayer(i,t){lastWords[i]=t;if(i>0)say(t,players[i].pitch)}
+function drawCards(i,n){
+ for(let k=0;k<n;k++){
+  if(!deck.length){let t=discard.pop();deck=shuffle(discard);discard=[t]}
+  if(deck.length)players[i].hand.push(deck.pop());
+ }
+}
+function nextTurn(s=1){
+ let a=activeIdx();turn=a[(a.indexOf(turn)+s)%a.length];
+ render();maybeAI();
+}
+function humanPlay(i){
+ if(busy||turn!=0)return;
+ if(!playable(players[0].hand[i])){
+  msg(pending?'Defend or tap MARKET collect '+pending:'That card no match. Tap MARKET');
+  </script>
+</body>
+</html>
