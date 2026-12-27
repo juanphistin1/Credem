@@ -242,7 +242,7 @@ function playCard(i,idx){
  if(players[i].hand.length==0){render();setTimeout(()=>checkUp(i),600);return}
 let cont=(contFor==i&&c.num!=1&&c.num!=14&&c.num!=20)?'. Continue':'';if(cont)contFor=-1;if(c.num==1){contFor=i;speakPlayer(i,'Hold on');msg(name+': Hold on');render();setTimeout(()=>{busy=false;render();maybeAI()},1800);return} if(c.num==8){speakPlayer(i,'Suspension'+cont);msg(name+': Suspension'+cont);render();setTimeout(()=>{busy=false;nextTurn(2)},1500);return} if(c.num==14){
 contFor=i;speakPlayer(i,'General market');msg(name+': General market');
-let q=[];for(let k=1;k<players.length;k++){let x=(i+k)%players.length;if(!players[x].out)q.push(x)}
+let q=[];for(let k=1;k<players.length;k++){let x=(i+k)%players.length;if(players[x].active)q.push(x)}
 let step=()=>{if(!q.length){setTimeout(()=>{busy=false;render();maybeAI()},1400);return}let x=q.shift();if(x==0){gmWait=true;window.gmStep=step;msg('Tap market to collect');render();return}setTimeout(()=>{drawCards(x,1);msg(players[x].name+' collected 1');render();step()},1400)};
 step();return; }
  if(c.num==2||c.num==5){
