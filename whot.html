@@ -165,7 +165,7 @@ function say(t,p){
  u.pitch=p||1;u.rate=.95;u.lang='en-NG';
  speechSynthesis.speak(u);
 }
-function speakPlayer(i,t){lastWords[i]=t;if(i>0)say(t,players[i].pitch)}
+function speakPlayer(i,t){lastWords[i]=t;say(t,i==0?.65:players[i].pitch)
 function drawCards(i,n){
  for(let k=0;k<n;k++){
   if(!deck.length){let t=discard.pop();deck=shuffle(discard);discard=[t]}
