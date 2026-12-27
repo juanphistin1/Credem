@@ -139,6 +139,49 @@ function playable(c){
 function cardHTML(c,can,idx){
  let s=SHAPES[c.shape];
  return `<div class="card ${can?'playable':''}" ${idx>=0?`onclick="humanPlay(${idx})"`:''} style="color:${s[1]}"><div class="num">${c.num}</div><div class="sym">${s[0]}</div><div class="shape">${c.shape}</div></div>`;
+} let tipTimer;
+function showTips(){
+  let tips=[
+    'Tip: Defend Pick 3 with a 5 to transfer it',
+    'Tip: Tap MARKET to collect General Market',
+    'Tip: Say Last Card when one card remains'
+  ],cols=['#0b3d2e','#5b2a86','#8a4b00'],k=0;
+  let d=document.getElementById('tipBox');
+  if(!d){d=document.createElement('div');d.id='tipBox';document.body.appendChild(d);}
+  d.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92%;padding:5px 10px;border-radius:999px;color:#fff;font-size:12px;font-weight:700;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s;box-shadow:0 2px 8px #0008';
+  clearInterval(tipTimer);
+  function next(){
+    if(k>=tips.length){d.style.opacity=0;clearInterval(tipTimer);return;}
+    d.textContent=tips[k];d.style.background=cols[k];d.style.opacity=1;k++;
+  }
+  next();tipTimer=setInterval(next,3000);
+}
+const _deal=deal;
+deal=function(){_deal();showTips();};
+
+let pickAudio;
+function pickFx(){
+  let m=marketCount.parentElement;
+  if(m&&m.animate)m.animate([
+    {transform:'translateX(0) rotate(0deg)'},
+    {transform:'translateX(-3px) rotate(-2deg)'},
+    {transform:'translateX(3px) rotate(2deg)'},
+    {transform:'translateX(-2px)'},
+    {transform:'translateX(0)'}
+  ],{duration:280});
+  if(!sound)return;
+  try{
+    pickAudio=pickAudio||new(window.AudioContext||window.webkitAudioContext)();
+    let t=pickAudio.currentTime;
+    [0,.07].forEach((x,j)=>{
+      let o=pickAudio.createOscillator(),g=pickAudio.createGain();
+      o.type='triangle';o.frequency.value=j?520:760;
+      g.gain.setValueAtTime(.12,t+x);
+      g.gain.exponentialRampToValueAtTime(.001,t+x+.06);
+      o.connect(g).connect(pickAudio.destination);
+      o.start(t+x);o.stop(t+x+.07);
+    });
+  }catch(e){}
 }
 function render(){
  marketCount.textContent=deck.length;
@@ -167,7 +210,7 @@ function say(t,p){
 }
 function speakPlayer(i,t){lastWords[i]=t;say(t,i==0?.65:players[i].pitch)
 }
-function drawCards(i,n){
+function drawCards(i,n){ pickFx();
  for(let k=0;k<n;k++){
   if(!deck.length){let t=discard.pop();deck=shuffle(discard);discard=[t]}
   if(deck.length)players[i].hand.push(deck.pop());
