@@ -204,7 +204,7 @@ function playCard(i,idx){
  if(c.num==14){
   speakPlayer(i,'General market');
 activeIdx().forEach(x=>{if(x!=i&&x!=0)drawCards(x,1)});if(i!=0)gmWait=true;  msg(name+': General market');render();
-  if(i==0)setTimeout(()=>{busy=false;render();maybeAI()},1000);return;
+  if(i==0)setTimeout(()=>{busy=false;render();maybeAI()},1400);return;
  }
  if(c.num==2||c.num==5){
   pending+=c.num==2?2:3;pendingNum=c.num;
