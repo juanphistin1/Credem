@@ -129,12 +129,12 @@ function deal(){
  if(mode==4)say(s,1.8);
  render();
 }
-function top(){return discard[discard.length-1]}
+function getTop(){return discard[discard.length-1]}
 function playable(c){
  if(pending)return c.num==pendingNum;
  if(c.num==20)return true;
  if(needShape)return c.shape==needShape;
- return c.shape==top().shape||c.num==top().num;
+ return c.shape==getTop().shape||c.num==getTop().num;
 }
 function cardHTML(c,can,idx){
  let s=SHAPES[c.shape];
@@ -142,7 +142,7 @@ function cardHTML(c,can,idx){
 }
 function render(){
  marketCount.textContent=deck.length;
- topCard.innerHTML=cardHTML(top(),false,-1);
+ topCard.innerHTML=cardHTML(getTop(),false,-1);
  need.textContent=pending?'Pick '+pending+' or defend':needShape?'Need '+needShape:'';
   players.forEach((p,i)=>{
   let e=document.getElementById('p'+i);
