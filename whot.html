@@ -166,6 +166,7 @@ function say(t,p){
  speechSynthesis.speak(u);
 }
 function speakPlayer(i,t){lastWords[i]=t;say(t,i==0?.65:players[i].pitch)
+}
 function drawCards(i,n){
  for(let k=0;k<n;k++){
   if(!deck.length){let t=discard.pop();deck=shuffle(discard);discard=[t]}
