@@ -222,7 +222,7 @@ speakPlayer(i,'I need '+needShape);  msg(name+' need '+needShape);render();
   setTimeout(()=>{busy=false;nextTurn(1)},1000);return;
  }
  msg(name+' played '+c.num+' '+c.shape);render();
- setTimeout(()=>{busy=false;nextTurn(1)},650);
+ setTimeout(()=>{busy=false;nextTurn(1)},1200);
 }
 function chooseShape(s){
  shapeModal.style.display='none';needShape=s;
@@ -236,11 +236,11 @@ function chooseShape(s){
   if(!o.length){
    if(pending){let n=pending;pending=0;pendingNum=0;drawCards(turn,n);msg(p.name+' collect '+n)}
    else{drawCards(turn,1);msg(p.name+' go market')}
-   render();setTimeout(()=>nextTurn(1),750);return;
+   render();setTimeout(()=>nextTurn(1),1400);return;
   }
   o.sort((a,b)=>scoreAI(p.hand[b])-scoreAI(p.hand[a]));
   playCard(turn,o[0]);
- },900);
+ },1800);
 }
 function scoreAI(c){return[20,14,5,2,8,1].includes(c.num)?50+c.num:c.num}
 function countHand(p){return p.hand.reduce((s,c)=>s+(c.shape=='star'?c.num*2:c.num),0)}
