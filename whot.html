@@ -218,8 +218,7 @@ function playCard(i,idx){
   let counts={};
   players[i].hand.forEach(x=>{if(x.shape!='whot')counts[x.shape]=(counts[x.shape]||0)+1});
   needShape=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]||'circle';
-  speakPlayer(i,'Whot! I need '+needShape);
-  msg(name+' need '+needShape);render();
+speakPlayer(i,'I need '+needShape);  msg(name+' need '+needShape);render();
   setTimeout(()=>{busy=false;nextTurn(1)},1000);return;
  }
  msg(name+' played '+c.num+' '+c.shape);render();
@@ -227,7 +226,7 @@ function playCard(i,idx){
 }
 function chooseShape(s){
  shapeModal.style.display='none';needShape=s;
- msg('You need '+s);busy=false;nextTurn(1);
+ speakPlayer(0,'I need '+s);msg('You need '+s);busy=false;nextTurn(1);
  } function maybeAI(){
  if(turn==0||busy)return;
  busy=true;render();
