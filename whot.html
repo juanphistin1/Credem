@@ -216,7 +216,43 @@ function playCard(i,idx){
 function chooseShape(s){
  shapeModal.style.display='none';needShape=s;
  msg('You need '+s);busy=false;nextTurn(1);
+ } function maybeAI(){
+ if(turn==0||busy)return;
+ busy=true;render();
+ setTimeout(()=>{
+  busy=false;let p=players[turn];
+  let o=p.hand.map((c,i)=>playable(c)?i:-1).filter(i=>i>=0);
+  if(!o.length){
+   if(pending){let n=pending;pending=0;pendingNum=0;drawCards(turn,n);msg(p.name+' collect '+n)}
+   else{drawCards(turn,1);msg(p.name+' go market')}
+   render();setTimeout(()=>nextTurn(1),750);return;
+  }
+  o.sort((a,b)=>scoreAI(p.hand[b])-scoreAI(p.hand[a]));
+  playCard(turn,o[0]);
+ },900);
+}
+function scoreAI(c){return[20,14,5,2,8,1].includes(c.num)?50+c.num:c.num}
+function countHand(p){return p.hand.reduce((s,c)=>s+(c.shape=='star'?c.num*2:c.num),0)}
+function checkUp(w){
+ speakPlayer(w,'Check up!');
+ say(players[w].name+' don check up',1.8);
+ if(mode==2||activeIdx().length==2){
+  showResult('🏆 '+players[w].name+' Win!',mode==4?'Tournament winner!':'Check up!','Play Again',()=>location.reload());return;
  }
+ let scores=activeIdx().filter(i=>i!=w).map(i=>({i,score:countHand(players[i]),cards:players[i].hand.length}));
+ scores.sort((a,b)=>b.score-a.score||b.cards-a.cards);
+ let out=scores[0].i;
+ let text=scores.map(s=>players[s.i].name+': <b>'+s.score+'</b>').join('<br>')+'<br><br>❌ <b>'+players[out].name+'</b> eliminated';
+ showResult('Check Up: '+players[w].name,text,'Continue',()=>{
+  players[out].active=false;resultModal.style.display='none';deal();
+ });
+ say(players[out].name+' eliminated',1.8);
+}
+function showResult(t,x,b,fn){
+ resultTitle.innerHTML=t;resultText.innerHTML=x;
+ resultBtn.textContent=b;resultBtn.onclick=fn;
+ resultModal.style.display='flex';
+}
   </script>
 </body>
 </html>
