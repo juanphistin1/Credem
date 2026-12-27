@@ -244,10 +244,9 @@ function playCard(i,idx){
  if(players[i].hand.length==1)speakPlayer(i,'Last card!');
  if(players[i].hand.length==0){render();setTimeout(()=>checkUp(i),600);return}
 let cont=(contFor==i&&c.num!=1&&c.num!=14&&c.num!=20)?'. Continue':'';if(cont)contFor=-1;if(c.num==1){contFor=i;speakPlayer(i,'Hold on');msg(name+': Hold on');render();setTimeout(()=>{busy=false;render();maybeAI()},1800);return} if(c.num==8){speakPlayer(i,'Suspension'+cont);msg(name+': Suspension'+cont);render();setTimeout(()=>{busy=false;nextTurn(2)},1500);return} if(c.num==14){
-  contFor=i;speakPlayer(i,'General market');
-  activeIdx().forEach(x=>{if(x!=i&&x!=0)drawCards(x,1)});if(i!=0)gmWait=true;msg(name+': General market');render();
-  if(i==0)setTimeout(()=>{busy=false;render();maybeAI()},1800);return;
- }
+contFor=i;speakPlayer(i,'General market');
+activeIdx().forEach(x=>{if(x!=i)drawCards(x,1)});msg(name+': General market, all collect 1');render();
+setTimeout(()=>{busy=false;render();maybeAI()},1800);return; }
  if(c.num==2||c.num==5){
   pending+=c.num==2?2:3;pendingNum=c.num;
   speakPlayer(i,'Pick '+pending+cont);
