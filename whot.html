@@ -230,8 +230,7 @@ function humanPlay(i){
  playCard(0,i);
 } let gmWait=false;
 function humanDraw(){
- if(gmWait){gmWait=false;drawCards(0,1);msg('You collect 1');render();setTimeout(()=>{busy=false;render();maybeAI()},1400);return}
- if(busy||turn!=0)return;
+if(gmWait){gmWait=false;drawCards(0,1);speakPlayer(turn,'Continue');msg(players[turn].name+': Continue');render();setTimeout(()=>{busy=false;render();maybeAI()},1400);return} if(busy||turn!=0)return;
  if(pending){let n=pending;pending=0;pendingNum=0;drawCards(0,n);msg('You collect '+n)}
  else{drawCards(0,1);msg('You go market')}
  render();setTimeout(()=>nextTurn(1),700);
@@ -243,11 +242,9 @@ function playCard(i,idx){
  let name=players[i].name;
  if(players[i].hand.length==1)speakPlayer(i,'Last card!');
  if(players[i].hand.length==0){render();setTimeout(()=>checkUp(i),600);return}
- if(c.num==1){speakPlayer(i,'Hold on');msg(name+': Hold on');render();setTimeout(()=>{busy=false;render();maybeAI()},800);return}
- if(c.num==8){speakPlayer(i,'Suspension');msg(name+': Suspension');render();setTimeout(()=>{busy=false;nextTurn(2)},900);return}
+if(c.num==1){speakPlayer(i,'Hold on. Continue');msg(name+': Hold on. Continue');render();setTimeout(()=>{busy=false;render();maybeAI()},1400);return} if(c.num==8){speakPlayer(i,'Suspension');msg(name+': Suspension');render();setTimeout(()=>{busy=false;nextTurn(2)},900);return}
  if(c.num==14){
-  speakPlayer(i,'General market');
-activeIdx().forEach(x=>{if(x!=i&&x!=0)drawCards(x,1)});if(i!=0)gmWait=true;  msg(name+': General market');render();
+speakPlayer(i,i==0?'General market. Continue':'General market');activeIdx().forEach(x=>{if(x!=i&&x!=0)drawCards(x,1)});if(i!=0)gmWait=true;  msg(name+': General market');render();
   if(i==0)setTimeout(()=>{busy=false;render();maybeAI()},1400);return;
  }
  if(c.num==2||c.num==5){
