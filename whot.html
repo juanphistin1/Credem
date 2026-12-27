@@ -142,19 +142,20 @@ function cardHTML(c,can,idx){
 } let tipTimer;
 function showTips(){
   let tips=[
-    'Tip: Defend Pick 3 with a 5 to transfer it',
+    'Tip: Defend Pick 2 or Pick 3 and it doubles to the next player: 2→4→8, 3→6→12!',
     'Tip: Tap MARKET to collect General Market',
     'Tip: Say Last Card when one card remains'
   ],cols=['#0b3d2e','#5b2a86','#8a4b00'],k=0;
   let d=document.getElementById('tipBox');
   if(!d){d=document.createElement('div');d.id='tipBox';document.body.appendChild(d);}
   d.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92%;padding:5px 10px;border-radius:999px;color:#fff;font-size:12px;font-weight:700;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s;box-shadow:0 2px 8px #0008';
-  clearInterval(tipTimer);
+  clearTimeout(tipTimer);
   function next(){
-    if(k>=tips.length){d.style.opacity=0;clearInterval(tipTimer);return;}
+    if(k>=tips.length){d.style.opacity=0;return;}
     d.textContent=tips[k];d.style.background=cols[k];d.style.opacity=1;k++;
+    tipTimer=setTimeout(next,k==1?5000:3000);
   }
-  next();tipTimer=setInterval(next,3000);
+  next();
 }
 const _deal=deal;
 deal=function(){_deal();showTips();};
