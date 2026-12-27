@@ -230,8 +230,7 @@ function humanPlay(i){
  playCard(0,i);
 } let gmWait=false,contFor=-1;
 function humanDraw(){
-if(gmWait){gmWait=false;drawCards(0,1);msg('You collect 1');render();setTimeout(()=>{busy=false;render();maybeAI()},1200);return} if(busy||turn!=0)return;
- if(pending){let n=pending;pending=0;pendingNum=0;drawCards(0,n);msg('You collect '+n)}
+if(gmWait){gmWait=false;drawCards(0,1);msg('You collect 1');render();let s=window.gmStep;window.gmStep=null;setTimeout(()=>{if(s)s();else{busy=false;render();maybeAI()}},1400);return} if(busy||turn!=0)return; if(pending>0){drawCards(0,pending);msg('You pick '+pending);pending=0;endTurn();return} drawCards(0,1);msg('You pick 1 from market');endTurn(); if(pending){let n=pending;pending=0;pendingNum=0;drawCards(0,n);msg('You collect '+n)}
  else{drawCards(0,1);msg('You go market')}
  if(contFor==0){contFor=-1;speakPlayer(0,'Continue');msg('You: Continue')}
  render();setTimeout(()=>nextTurn(1),1600);
@@ -244,9 +243,10 @@ function playCard(i,idx){
  if(players[i].hand.length==1)speakPlayer(i,'Last card!');
  if(players[i].hand.length==0){render();setTimeout(()=>checkUp(i),600);return}
 let cont=(contFor==i&&c.num!=1&&c.num!=14&&c.num!=20)?'. Continue':'';if(cont)contFor=-1;if(c.num==1){contFor=i;speakPlayer(i,'Hold on');msg(name+': Hold on');render();setTimeout(()=>{busy=false;render();maybeAI()},1800);return} if(c.num==8){speakPlayer(i,'Suspension'+cont);msg(name+': Suspension'+cont);render();setTimeout(()=>{busy=false;nextTurn(2)},1500);return} if(c.num==14){
-contFor=i;speakPlayer(i,'General market');
-activeIdx().forEach(x=>{if(x!=i)drawCards(x,1)});msg(name+': General market, all collect 1');render();
-setTimeout(()=>{busy=false;render();maybeAI()},1800);return; }
+contFor=i;speakPlayer(i,'General market');msg(name+': General market');
+let q=[];for(let k=1;k<players.length;k++){let x=(i+k)%players.length;if(!players[x].out)q.push(x)}
+let step=()=>{if(!q.length){setTimeout(()=>{busy=false;render();maybeAI()},1400);return}let x=q.shift();if(x==0){gmWait=true;window.gmStep=step;msg('Tap market to collect');render();return}setTimeout(()=>{drawCards(x,1);msg(players[x].name+' collected 1');render();step()},1400)};
+step();return; }
  if(c.num==2||c.num==5){
   pending+=c.num==2?2:3;pendingNum=c.num;
   speakPlayer(i,'Pick '+pending+cont);
