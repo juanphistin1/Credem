@@ -228,12 +228,13 @@ function humanPlay(i){
    return;
  }
  playCard(0,i);
-} let gmWait=false;
+} let gmWait=false,contFor=-1;
 function humanDraw(){
-if(gmWait){gmWait=false;drawCards(0,1);speakPlayer(turn,'Continue');msg(players[turn].name+': Continue');render();setTimeout(()=>{busy=false;render();maybeAI()},1400);return} if(busy||turn!=0)return;
+if(gmWait){gmWait=false;drawCards(0,1);msg('You collect 1');render();setTimeout(()=>{busy=false;render();maybeAI()},1200);return} if(busy||turn!=0)return;
  if(pending){let n=pending;pending=0;pendingNum=0;drawCards(0,n);msg('You collect '+n)}
  else{drawCards(0,1);msg('You go market')}
- render();setTimeout(()=>nextTurn(1),700);
+ if(contFor==0){contFor=-1;speakPlayer(0,'Continue');msg('You: Continue')}
+ render();setTimeout(()=>nextTurn(1),1600);
 }
 function playCard(i,idx){
  busy=true;
@@ -242,16 +243,16 @@ function playCard(i,idx){
  let name=players[i].name;
  if(players[i].hand.length==1)speakPlayer(i,'Last card!');
  if(players[i].hand.length==0){render();setTimeout(()=>checkUp(i),600);return}
-if(c.num==1){speakPlayer(i,'Hold on. Continue');msg(name+': Hold on. Continue');render();setTimeout(()=>{busy=false;render();maybeAI()},1400);return} if(c.num==8){speakPlayer(i,'Suspension');msg(name+': Suspension');render();setTimeout(()=>{busy=false;nextTurn(2)},900);return}
- if(c.num==14){
-speakPlayer(i,i==0?'General market. Continue':'General market');activeIdx().forEach(x=>{if(x!=i&&x!=0)drawCards(x,1)});if(i!=0)gmWait=true;  msg(name+': General market');render();
-  if(i==0)setTimeout(()=>{busy=false;render();maybeAI()},1400);return;
+let cont=(contFor==i&&c.num!=1&&c.num!=14&&c.num!=20)?'. Continue':'';if(cont)contFor=-1;if(c.num==1){contFor=i;speakPlayer(i,'Hold on');msg(name+': Hold on');render();setTimeout(()=>{busy=false;render();maybeAI()},1800);return} if(c.num==8){speakPlayer(i,'Suspension'+cont);msg(name+': Suspension'+cont);render();setTimeout(()=>{busy=false;nextTurn(2)},1500);return} if(c.num==14){
+  contFor=i;speakPlayer(i,'General market');
+  activeIdx().forEach(x=>{if(x!=i&&x!=0)drawCards(x,1)});if(i!=0)gmWait=true;msg(name+': General market');render();
+  if(i==0)setTimeout(()=>{busy=false;render();maybeAI()},1800);return;
  }
  if(c.num==2||c.num==5){
   pending+=c.num==2?2:3;pendingNum=c.num;
-  speakPlayer(i,'Pick '+pending);
-  msg(name+': Pick '+pending+' or defend');render();
-  setTimeout(()=>{busy=false;nextTurn(1)},900);return;
+  speakPlayer(i,'Pick '+pending+cont);
+  msg(name+': Pick '+pending+' or defend'+cont);render();
+  setTimeout(()=>{busy=false;nextTurn(1)},1500);return;
  }
  if(c.num==20){
   render();
@@ -259,11 +260,13 @@ speakPlayer(i,i==0?'General market. Continue':'General market');activeIdx().forE
   let counts={};
   players[i].hand.forEach(x=>{if(x.shape!='whot')counts[x.shape]=(counts[x.shape]||0)+1});
   needShape=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]||'circle';
-speakPlayer(i,'I need '+needShape);  msg(name+' need '+needShape);render();
-  setTimeout(()=>{busy=false;nextTurn(1)},1000);return;
+  let cont20=contFor==i?'. Continue':'';if(cont20)contFor=-1;
+  speakPlayer(i,'I need '+needShape+cont20);msg(name+' need '+needShape+cont20);render();
+  setTimeout(()=>{busy=false;nextTurn(1)},1600);return;
  }
- msg(name+' played '+c.num+' '+c.shape);render();
- setTimeout(()=>{busy=false;nextTurn(1)},1200);
+ if(cont)speakPlayer(i,'Continue');
+ msg(cont?name+': Continue':name+' played '+c.num+' '+c.shape);render();
+ setTimeout(()=>{busy=false;nextTurn(1)},1600);
 }
 function chooseShape(s){
  shapeModal.style.display='none';needShape=s;
