@@ -184,8 +184,9 @@ function humanPlay(i){
    return;
  }
  playCard(0,i);
-}
+} let gmWait=false;
 function humanDraw(){
+ if(gmWait){gmWait=false;drawCards(0,1);msg('You collect 1');render();setTimeout(()=>{busy=false;render();maybeAI()},1400);return}
  if(busy||turn!=0)return;
  if(pending){let n=pending;pending=0;pendingNum=0;drawCards(0,n);msg('You collect '+n)}
  else{drawCards(0,1);msg('You go market')}
@@ -202,9 +203,8 @@ function playCard(i,idx){
  if(c.num==8){speakPlayer(i,'Suspension');msg(name+': Suspension');render();setTimeout(()=>{busy=false;nextTurn(2)},900);return}
  if(c.num==14){
   speakPlayer(i,'General market');
-  activeIdx().forEach(x=>{if(x!=i)drawCards(x,1)});
-  msg(name+': General market');render();
-  setTimeout(()=>{busy=false;render();maybeAI()},1000);return;
+activeIdx().forEach(x=>{if(x!=i&&x!=0)drawCards(x,1)});if(i!=0)gmWait=true;  msg(name+': General market');render();
+  if(i==0)setTimeout(()=>{busy=false;render();maybeAI()},1000);return;
  }
  if(c.num==2||c.num==5){
   pending+=c.num==2?2:3;pendingNum=c.num;
