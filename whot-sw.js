@@ -1,7 +1,7 @@
 const CACHE = 'whot-v1';
 const FILES = [
   'whot.html',
-  'whot-manifest.json',
+   'whot.webmanifest',
   'IMG-20261228-WA7134.jpg',
   'IMG-20261228-WA1985.jpg',
   'IMG-20261228-WA6244.jpg'
