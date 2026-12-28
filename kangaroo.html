@@ -188,8 +188,7 @@ function draw(){
 
  items=items.filter(it=>{
   if(playing)it.x-=speed;
-  x.font=it.size+'px serif';x.fillText(icons[it.type],it.x,it.y+it.size);
-  const hit=playing&&it.x<roo.x+115&&it.x+it.size>roo.x+35&&it.y<roo.y+roo.size-18&&it.y+it.size>roo.y+30;
+x.globalAlpha=1;x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=10;x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(it.x+it.size/2,it.y+it.size/2,it.size/2,0,Math.PI*2);x.fill();x.font=it.size+'px serif';x.fillText(icons[it.type],it.x,it.y+it.size);x.restore();  const hit=playing&&it.x<roo.x+115&&it.x+it.size>roo.x+35&&it.y<roo.y+roo.size-18&&it.y+it.size>roo.y+30;
   if(hit){
    if(it.type==='coin'){coins++;tone(950,.12,'sine',.14);tone(1420,.22,'sine',.14,.09);if(coins%5===0)cheer()}
    else if(it.type==='star'){stars++;tone(1046,.15,'triangle',.15);tone(1568,.3,'triangle',.15,.1);say('Star!')}
