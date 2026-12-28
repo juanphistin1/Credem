@@ -36,8 +36,26 @@ canvas{display:block;width:100vw;height:100dvh}
 <script>
 const c=document.getElementById('game'),x=c.getContext('2d');
 let W,H,ground,playing=false,sound=true,frame=0,coins=0,stars=0,score=0,lives=3,speed=6,invincible=0;
-let roo={x:65,y:0,vy:0,size:95,jumping:false};
+let roo={x:35,y:0,vy:0,size:145,jumping:false};
 let items=[],trees=[],clouds=[],audio,musicTimer,note=0;
+
+/* 3D kangaroo picture, remove black background */
+let rooImg=null;
+const rawImg=new Image();
+rawImg.onload=()=>{
+ const off=document.createElement('canvas');
+ off.width=rawImg.naturalWidth;off.height=rawImg.naturalHeight;
+ const ox=off.getContext('2d');ox.drawImage(rawImg,0,0);
+ try{
+  const data=ox.getImageData(0,0,off.width,off.height),d=data.data;
+  for(let i=0;i<d.length;i+=4){
+   if(d[i]<38&&d[i+1]<38&&d[i+2]<38)d[i+3]=0;
+  }
+  ox.putImageData(data,0,0);
+ }catch(e){}
+ rooImg=off;
+};
+rawImg.src='IMG-20261228-WA4628.jpg';
 
 function resize(){W=c.width=innerWidth;H=c.height=innerHeight;ground=H-110;if(!roo.jumping)roo.y=ground-roo.size}
 addEventListener('resize',resize);resize();
@@ -61,13 +79,12 @@ function startMusic(){
  musicTimer=setInterval(()=>{if(playing&&sound){const f=melody[note++%melody.length];if(f)tone(f,.32,'triangle',.05)}},330);
 }
 function spawn(){
- const r=Math.random();
- let type='coin';
+ const r=Math.random();let type='coin';
  if(r>.92)type='heart';else if(r>.80)type='star';else if(r>.52)type=['rock','cactus','log'][Math.floor(Math.random()*3)];
  const groundItem=['rock','cactus','log'].includes(type);
- items.push({x:W+70,type,size:groundItem?62:46,y:groundItem?ground-62:ground-145-Math.random()*115});
+ items.push({x:W+70,type,size:groundItem?62:46,y:groundItem?ground-62:ground-170-Math.random()*115});
 }
-function jump(){if(!playing||roo.jumping)return;roo.vy=-19;roo.jumping=true;tone(300,.18,'square',.08);tone(620,.2,'square',.07,.07)}
+function jump(){if(!playing||roo.jumping)return;roo.vy=-20;roo.jumping=true;tone(300,.18,'square',.08);tone(620,.2,'square',.07,.07)}
 addEventListener('pointerdown',e=>{if(playing&&e.target.tagName!=='BUTTON')jump()});
 addEventListener('keydown',e=>{if(e.code==='Space')jump()});
 
@@ -123,23 +140,20 @@ function draw(){
  items=items.filter(it=>{
   if(playing)it.x-=speed;
   x.font=it.size+'px serif';x.fillText(icons[it.type],it.x,it.y+it.size);
-  const hit=playing&&it.x<roo.x+78&&it.x+it.size>roo.x+18&&it.y<roo.y+roo.size-14&&it.y+it.size>roo.y+20;
+  const hit=playing&&it.x<roo.x+115&&it.x+it.size>roo.x+35&&it.y<roo.y+roo.size-18&&it.y+it.size>roo.y+30;
   if(hit){
    if(it.type==='coin'){coins++;tone(950,.12,'sine',.14);tone(1420,.22,'sine',.14,.09);if(coins%5===0)cheer()}
    else if(it.type==='star'){stars++;tone(1046,.15,'triangle',.15);tone(1568,.3,'triangle',.15,.1);say('Star!')}
    else if(it.type==='heart'){if(lives<5)lives++;tone(659,.2,'sine',.15);tone(988,.35,'sine',.15,.12);say('Extra life!')}
-   else if(invincible===0){
-    lives--;invincible=90;hurtSound();
-    if(lives<=0){gameOver()}
-   }
+   else if(invincible===0){lives--;invincible=90;hurtSound();if(lives<=0)gameOver()}
    return false;
   }
   return it.x>-90;
  });
 
  if(!(invincible>0&&Math.floor(frame/6)%2===0)){
-  x.save();x.translate(roo.x+roo.size,roo.y+roo.size);x.scale(-1,1);
-  x.font=roo.size+'px serif';x.fillText('🦘',0,0);x.restore();
+  if(rooImg)x.drawImage(rooImg,roo.x,roo.y,roo.size,roo.size);
+  else{x.font=roo.size+'px serif';x.fillText('🦘',roo.x,roo.y+roo.size)}
  }
 
  document.getElementById('score').textContent='❤️'.repeat(Math.max(0,lives))+' 🪙 '+coins+' ⭐ '+score;
