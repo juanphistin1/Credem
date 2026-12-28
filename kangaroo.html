@@ -198,14 +198,15 @@ x.globalAlpha=1;x.save();const danger=['rock','cactus','log'].includes(it.type);
   return it.x>-90;
  });
 
-const shake=invincible>0?Math.sin(frame*.9)*5:0; if(invincible>0){
-  x.fillStyle='rgba(239,68,68,.45)';
-  x.beginPath();x.arc(roo.x+72,roo.y+72,82,0,Math.PI*2);x.fill();
-  x.font='bold 34px Arial';x.fillStyle='#dc2626';
-  x.fillText('💥 Ouch!',roo.x+18,roo.y-12);
- }
-x.globalAlpha=1;x.shadowBlur=0;if(rooImg)x.drawImage(rooImg,roo.x+shake,roo.y,roo.size,roo.size); else{x.font=roo.size+'px serif';x.fillText('🦘',roo.x+shake,roo.y+roo.size)}
-
+x.globalAlpha=1;x.shadowBlur=0;
+if(rooImg)x.drawImage(rooImg,roo.x,roo.y,roo.size,roo.size);
+else{x.font=roo.size+'px serif';x.fillText('🦘',roo.x,roo.y+roo.size)}
+if(invincible>0){
+x.strokeStyle='#dc2626';x.lineWidth=6;
+x.beginPath();x.arc(roo.x+72,roo.y+72,80,0,Math.PI*2);x.stroke();
+x.font='bold 34px Arial';x.fillStyle='#dc2626';
+x.fillText('💥 Ouch!',roo.x+18,roo.y-12);
+}
  document.getElementById('score').textContent='❤️'.repeat(Math.max(0,lives))+' 🪙 '+coins+' ⭐ '+score;
  requestAnimationFrame(draw);
 }
