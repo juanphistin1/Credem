@@ -188,8 +188,7 @@ function draw(){
 
  items=items.filter(it=>{
   if(playing)it.x-=speed;
-x.globalAlpha=1;x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=10;x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(it.x+it.size/2,it.y+it.size/2,it.size/2,0,Math.PI*2);x.fill();x.font=it.size+'px serif';x.fillText(icons[it.type],it.x,it.y+it.size);x.restore();  const hit=playing&&it.x<roo.x+115&&it.x+it.size>roo.x+35&&it.y<roo.y+roo.size-18&&it.y+it.size>roo.y+30;
-  if(hit){
+x.globalAlpha=1;x.save();const danger=['rock','cactus','log'].includes(it.type);x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=10;x.fillStyle=danger?'rgba(254,226,226,.95)':'rgba(255,255,255,.9)';x.strokeStyle='#dc2626';x.lineWidth=danger?5:0;x.beginPath();x.arc(it.x+it.size/2,it.y+it.size/2,it.size/2,0,Math.PI*2);x.fill();if(danger)x.stroke();x.font=it.size+'px serif';x.fillText(icons[it.type],it.x,it.y+it.size);x.restore();  if(hit){
    if(it.type==='coin'){coins++;tone(950,.12,'sine',.14);tone(1420,.22,'sine',.14,.09);if(coins%5===0)cheer()}
    else if(it.type==='star'){stars++;tone(1046,.15,'triangle',.15);tone(1568,.3,'triangle',.15,.1);say('Star!')}
    else if(it.type==='heart'){if(lives<5)lives++;tone(659,.2,'sine',.15);tone(988,.35,'sine',.15,.12);say('Extra life!')}
@@ -199,10 +198,15 @@ x.globalAlpha=1;x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=10;x.fillSt
   return it.x>-90;
  });
 
- if(!(invincible>0&&Math.floor(frame/6)%2===0)){
-  if(rooImg)x.drawImage(rooImg,roo.x,roo.y,roo.size,roo.size);
-  else{x.font=roo.size+'px serif';x.fillText('🦘',roo.x,roo.y+roo.size)}
+const shake=invincible>0?(Math.random()*14-7):0;
+ if(invincible>0){
+  x.fillStyle='rgba(239,68,68,.45)';
+  x.beginPath();x.arc(roo.x+72,roo.y+72,82,0,Math.PI*2);x.fill();
+  x.font='bold 34px Arial';x.fillStyle='#dc2626';
+  x.fillText('💥 Ouch!',roo.x+18,roo.y-12);
  }
+ if(rooImg)x.drawImage(rooImg,roo.x+shake,roo.y,roo.size,roo.size);
+ else{x.font=roo.size+'px serif';x.fillText('🦘',roo.x+shake,roo.y+roo.size)}
 
  document.getElementById('score').textContent='❤️'.repeat(Math.max(0,lives))+' 🪙 '+coins+' ⭐ '+score;
  requestAnimationFrame(draw);
