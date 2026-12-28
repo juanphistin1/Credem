@@ -35,11 +35,10 @@ canvas{display:block;width:100vw;height:100dvh}
 
 <script>
 const c=document.getElementById('game'),x=c.getContext('2d');
-let W,H,ground,playing=false,sound=true,frame=0,coins=0,stars=0,score=0,lives=3,speed=6,invincible=0;
+let W,H,ground,playing=false,sound=true,frame=0,coins=0,stars=0,score=0,lives=3,speed=6,invincible=0,wasJumping=false;
 let roo={x:35,y:0,vy:0,size:145,jumping:false};
-let items=[],trees=[],clouds=[],audio,musicTimer,note=0;
+let items=[],trees=[],clouds=[],flowers=[],grass=[],stones=[],dust=[],audio,musicTimer,note=0;
 
-/* 3D kangaroo picture, remove black background */
 let rooImg=null;
 const rawImg=new Image();
 rawImg.onload=()=>{
@@ -48,9 +47,7 @@ rawImg.onload=()=>{
  const ox=off.getContext('2d');ox.drawImage(rawImg,0,0);
  try{
   const data=ox.getImageData(0,0,off.width,off.height),d=data.data;
-  for(let i=0;i<d.length;i+=4){
-   if(d[i]<38&&d[i+1]<38&&d[i+2]<38)d[i+3]=0;
-  }
+  for(let i=0;i<d.length;i+=4)if(d[i]<38&&d[i+1]<38&&d[i+2]<38)d[i+3]=0;
   ox.putImageData(data,0,0);
  }catch(e){}
  rooImg=off;
@@ -62,6 +59,10 @@ addEventListener('resize',resize);resize();
 
 for(let i=0;i<5;i++)trees.push({x:i*280+60,s:62+Math.random()*28});
 for(let i=0;i<6;i++)clouds.push({x:i*220,y:55+Math.random()*90,s:42+Math.random()*32});
+const flowerIcons=['🌸','🌼','🌺','🌻','🌷'];
+for(let i=0;i<14;i++)flowers.push({x:i*95+Math.random()*50,icon:flowerIcons[i%flowerIcons.length],s:22+Math.random()*12});
+for(let i=0;i<20;i++)grass.push({x:i*70+Math.random()*35,s:24+Math.random()*16});
+for(let i=0;i<16;i++)stones.push({x:i*90+Math.random()*45,y:28+Math.random()*55,s:10+Math.random()*16});
 
 function tone(f,t=.15,type='sine',v=.12,delay=0){
  if(!sound||!audio)return;
@@ -97,7 +98,7 @@ function gameOver(){
 }
 document.getElementById('playBtn').onclick=()=>{
  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
- coins=0;stars=0;score=0;lives=3;speed=6;frame=0;items=[];invincible=0;
+ coins=0;stars=0;score=0;lives=3;speed=6;frame=0;items=[];dust=[];invincible=0;
  document.getElementById('start').style.display='none';
  playing=true;startMusic();cheer();
 };
@@ -108,34 +109,82 @@ document.getElementById('soundBtn').onclick=e=>{
 
 const icons={coin:'🪙',star:'⭐',heart:'❤️',rock:'🪨',cactus:'🌵',log:'🪵'};
 
+function drawMountains(){
+ const offset=(frame*.35)%360;
+ for(let i=-1;i<4;i++){
+  const bx=i*360-offset;
+  x.fillStyle='#7dd3fc';
+  x.beginPath();x.moveTo(bx,ground);x.lineTo(bx+180,ground-300);x.lineTo(bx+360,ground);x.fill();
+  x.fillStyle='#ffffff';
+  x.beginPath();x.moveTo(bx+145,ground-242);x.lineTo(bx+180,ground-300);x.lineTo(bx+215,ground-242);x.lineTo(bx+192,ground-258);x.lineTo(bx+180,ground-244);x.lineTo(bx+166,ground-258);x.fill();
+ }
+}
+
 function draw(){
  const sky=x.createLinearGradient(0,0,0,H);
- sky.addColorStop(0,'#38bdf8');sky.addColorStop(.65,'#bae6fd');sky.addColorStop(1,'#fef3c7');
+ sky.addColorStop(0,'#0284c7');sky.addColorStop(.45,'#38bdf8');sky.addColorStop(.75,'#bae6fd');sky.addColorStop(1,'#fef3c7');
  x.fillStyle=sky;x.fillRect(0,0,W,H);
  x.font='76px serif';x.fillText('☀️',W-110,92);
  clouds.forEach(cl=>{x.font=cl.s+'px serif';x.fillText('☁️',cl.x,cl.y);if(playing)cl.x-=1;if(cl.x<-100)cl.x=W+50});
 
- x.fillStyle='#86efac';x.beginPath();x.moveTo(0,ground);
- for(let i=0;i<=W;i+=80)x.lineTo(i,ground-55-Math.sin((i+frame*1.1)/150)*32);
+ drawMountains();
+
+ x.fillStyle='#4ade80';x.beginPath();x.moveTo(0,ground);
+ for(let i=0;i<=W;i+=80)x.lineTo(i,ground-48-Math.sin((i+frame*1.1)/150)*28);
  x.lineTo(W,ground);x.fill();
 
  trees.forEach(t=>{
-  x.globalAlpha=.75;x.font=t.s+'px serif';x.fillText('🌳',t.x,ground-4);x.globalAlpha=1;
+  x.globalAlpha=.85;x.font=t.s+'px serif';x.fillText('🌳',t.x,ground-4);x.globalAlpha=1;
   if(playing)t.x-=speed*.35;
   if(t.x<-110)t.x=W+80;
  });
 
  x.fillStyle='#92400e';x.fillRect(0,ground,W,H-ground);
- x.fillStyle='#65a30d';x.fillRect(0,ground,W,22);
+ x.fillStyle='#b45309';x.fillRect(0,ground+24,W,34);
+ x.fillStyle='#65a30d';x.fillRect(0,ground,W,24);
+
+ stones.forEach(s=>{
+  x.fillStyle='rgba(255,255,255,.28)';
+  x.beginPath();x.ellipse(s.x,ground+s.y,s.s,s.s*.45,0,0,Math.PI*2);x.fill();
+  if(playing)s.x-=speed;
+  if(s.x<-40){s.x=W+40;s.y=28+Math.random()*55}
+ });
+ grass.forEach(g=>{
+  x.font=g.s+'px serif';x.fillText('🌿',g.x,ground+8);
+  if(playing)g.x-=speed;
+  if(g.x<-50)g.x=W+40;
+ });
+ flowers.forEach(f=>{
+  x.font=f.s+'px serif';x.fillText(f.icon,f.x,ground+6);
+  if(playing)f.x-=speed;
+  if(f.x<-50){f.x=W+40;f.icon=flowerIcons[Math.floor(Math.random()*flowerIcons.length)]}
+ });
 
  if(playing){
   frame++;score=Math.floor(frame/18)+stars*10;
   speed=6+Math.min(4,frame/1800);
   if(frame%82===0)spawn();
   if(invincible>0)invincible--;
+  wasJumping=roo.jumping;
   roo.vy+=.85;roo.y+=roo.vy;
-  if(roo.y>=ground-roo.size){roo.y=ground-roo.size;roo.vy=0;roo.jumping=false}
+  if(roo.y>=ground-roo.size){
+   roo.y=ground-roo.size;roo.vy=0;roo.jumping=false;
+   if(wasJumping)for(let i=0;i<10;i++)dust.push({x:roo.x+55+Math.random()*55,y:ground-4,vx:-1-Math.random()*2.5,vy:-Math.random()*1.6,r:5+Math.random()*9,life:26});
+  }
+  if(!roo.jumping&&frame%9===0)dust.push({x:roo.x+42,y:ground-3,vx:-1.6,vy:-.5,r:4+Math.random()*5,life:18});
  }
+
+ const heightAbove=Math.max(0,(ground-roo.size)-roo.y);
+ const shadowSize=Math.max(34,88-heightAbove*.22);
+ x.fillStyle='rgba(0,0,0,.25)';
+ x.beginPath();x.ellipse(roo.x+78,ground+10,shadowSize,12,0,0,Math.PI*2);x.fill();
+
+ dust=dust.filter(d=>{
+  d.x+=d.vx;d.y+=d.vy;d.r+=.35;d.life--;
+  x.fillStyle='rgba(254,243,199,'+(d.life/42)+')';
+  x.beginPath();x.arc(d.x,d.y,d.r,0,Math.PI*2);x.fill();
+  return d.life>0;
+ });
 
  items=items.filter(it=>{
   if(playing)it.x-=speed;
