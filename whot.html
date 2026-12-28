@@ -308,6 +308,30 @@ function showResult(t,x,b,fn){
  resultBtn.textContent=b;resultBtn.onclick=fn;
  resultModal.style.display='flex';
 }
+  </script><script>
+let wPaid=false;
+new MutationObserver(function(){
+  const t=document.body.innerText;
+  const finished=t.includes('Win!')&&(t.includes('Play Again')||t.includes('Tournament winner')||t.includes('Check up'));
+  if(!finished){wPaid=false;return}
+  if(wPaid) return;
+  wPaid=true;
+  let reward=0;
+  if(t.includes('🏆 You Win!')) reward=t.includes('Tournament winner')?20:10;
+  const today=new Date().toISOString().slice(0,10);
+  if(localStorage.credemGameBonus!==today){
+    localStorage.credemGameBonus=today;
+    reward+=5;
+  }
+  if(reward>0){
+    const bal=parseInt(localStorage.getItem('credemCoins')||'0');
+    localStorage.setItem('credemCoins',bal+reward);
+    const d=document.createElement('div');
+    d.textContent='💰 +'+reward+' Credem coins added!';
+    d.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:9999;background:#16a34a;color:#fff;padding:14px;border-radius:12px;text-align:center;font-weight:bold';
+    document.body.appendChild(d);
+  }
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
   </script>
 </body>
 </html>
