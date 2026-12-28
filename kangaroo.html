@@ -6,33 +6,28 @@
 <title>Kangaroo Adventure</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#87ceeb;overflow:hidden}
-#top{position:fixed;top:0;left:0;right:0;padding:10px;display:flex;justify-content:space-between;align-items:center;z-index:5}
-button{border:0;border-radius:14px;padding:12px 16px;font-weight:bold;font-size:17px;background:#14532d;color:#fff}
-#score{background:rgba(255,255,255,.9);padding:10px 14px;border-radius:14px;font-weight:bold;font-size:19px}
+#top{position:fixed;top:0;left:0;right:0;padding:10px;display:flex;justify-content:space-between;align-items:center;z-index:5;gap:6px}
+button{border:0;border-radius:14px;padding:11px 14px;font-weight:bold;font-size:16px;background:#14532d;color:#fff}
+#score{background:rgba(255,255,255,.92);padding:9px 12px;border-radius:14px;font-weight:bold;font-size:17px;text-align:center}
 canvas{display:block;width:100vw;height:100dvh}
 #start{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(0,0,0,.35);z-index:6;color:#fff;text-align:center;padding:20px}
 #start h1{font-size:42px;margin:0;text-shadow:2px 2px 0 #14532d}
 #start button{font-size:24px;padding:18px 34px;background:#f59e0b;color:#111}
 .credit{font-size:17px;font-weight:bold;letter-spacing:1px;text-shadow:1px 1px 0 #000;line-height:1.5}
-.credit b{font-size:25px;color:#fde68a}
-.credit span{color:#86efac}
+.credit b{font-size:25px;color:#fde68a}.credit span{color:#86efac}
 </style>
 </head>
 <body>
 <div id="top">
 <button onclick="location.href='./'">✕ Exit</button>
-<div id="score">🪙 0 &nbsp; ⭐ 0</div>
+<div id="score">❤️❤️❤️ 🪙 0 ⭐ 0</div>
 <button id="soundBtn">🔊</button>
 </div>
 
 <div id="start">
-<div class="credit">
-This game is made by<br>
-<b>Juan Phistino Concepts</b><br>
-a product of <span>Credem</span>
-</div>
+<div class="credit">This game is made by<br><b>Juan Phistino Concepts</b><br>a product of <span>Credem</span></div>
 <h1>🦘 Kangaroo<br>Adventure</h1>
-<div>Tap to jump. Collect coins. Avoid rocks!</div>
+<div id="msg">Tap to jump. Collect 🪙 ⭐ ❤️<br>Avoid 🪨 🌵 🪵</div>
 <button id="playBtn">▶ Play with Sound</button>
 </div>
 
@@ -40,50 +35,52 @@ a product of <span>Credem</span>
 
 <script>
 const c=document.getElementById('game'),x=c.getContext('2d');
-let W,H,ground,playing=false,sound=true,frame=0,coins=0,score=0,speed=6;
-let roo={y:0,vy:0,size:95,jumping:false};
+let W,H,ground,playing=false,sound=true,frame=0,coins=0,stars=0,score=0,lives=3,speed=6,invincible=0;
+let roo={x:65,y:0,vy:0,size:95,jumping:false};
 let items=[],trees=[],clouds=[],audio,musicTimer,note=0;
 
 function resize(){W=c.width=innerWidth;H=c.height=innerHeight;ground=H-110;if(!roo.jumping)roo.y=ground-roo.size}
 addEventListener('resize',resize);resize();
 
-for(let i=0;i<8;i++)trees.push({x:i*180+40,s:55+Math.random()*45});
-for(let i=0;i<6;i++)clouds.push({x:i*220,y:55+Math.random()*90,s:45+Math.random()*35});
+for(let i=0;i<5;i++)trees.push({x:i*280+60,s:62+Math.random()*28});
+for(let i=0;i<6;i++)clouds.push({x:i*220,y:55+Math.random()*90,s:42+Math.random()*32});
 
-function tone(f,t=0.15,type='sine',v=0.12,delay=0){
+function tone(f,t=.15,type='sine',v=.12,delay=0){
  if(!sound||!audio)return;
  const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+delay;
  o.type=type;o.frequency.setValueAtTime(f,s);
- g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(0.001,s+t);
+ g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+t);
  o.connect(g);g.connect(audio.destination);o.start(s);o.stop(s+t);
 }
-function jumpSound(){tone(300,.18,'square',.08);tone(620,.2,'square',.07,.07)}
-function coinSound(){tone(950,.12,'sine',.14);tone(1420,.22,'sine',.14,.09)}
-function cheer(){
- [523,659,784,1046].forEach((f,i)=>tone(f,.28,'triangle',.14,i*.11));
- if(sound&&'speechSynthesis' in window){
-  const u=new SpeechSynthesisUtterance('Yay! Well done!');
-  u.pitch=1.8;u.rate=1.05;u.volume=.7;speechSynthesis.cancel();speechSynthesis.speak(u);
- }
-}
+function say(text){if(sound&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(text);u.pitch=1.8;u.rate=1.05;u.volume=.7;speechSynthesis.cancel();speechSynthesis.speak(u)}}
+function cheer(){[523,659,784,1046].forEach((f,i)=>tone(f,.28,'triangle',.14,i*.11));say('Yay! Well done!')}
+function hurtSound(){tone(220,.25,'sawtooth',.13);tone(140,.35,'sawtooth',.13,.12);say('Ouch!')}
 function startMusic(){
  const melody=[523,587,659,784,659,587,523,587,659,659,587,587,523,0,392,440];
  clearInterval(musicTimer);
- musicTimer=setInterval(()=>{if(playing&&sound){const f=melody[note++%melody.length];if(f)tone(f,.32,'triangle',.055)}},330);
+ musicTimer=setInterval(()=>{if(playing&&sound){const f=melody[note++%melody.length];if(f)tone(f,.32,'triangle',.05)}},330);
 }
 function spawn(){
- const coin=Math.random()<0.62;
- items.push({x:W+60,y:coin?ground-150-Math.random()*110:ground-52,type:coin?'coin':'rock',size:coin?42:58});
+ const r=Math.random();
+ let type='coin';
+ if(r>.92)type='heart';else if(r>.80)type='star';else if(r>.52)type=['rock','cactus','log'][Math.floor(Math.random()*3)];
+ const groundItem=['rock','cactus','log'].includes(type);
+ items.push({x:W+70,type,size:groundItem?62:46,y:groundItem?ground-62:ground-145-Math.random()*115});
 }
-function jump(){
- if(!playing||roo.jumping)return;
- roo.vy=-19;roo.jumping=true;jumpSound();
-}
+function jump(){if(!playing||roo.jumping)return;roo.vy=-19;roo.jumping=true;tone(300,.18,'square',.08);tone(620,.2,'square',.07,.07)}
 addEventListener('pointerdown',e=>{if(playing&&e.target.tagName!=='BUTTON')jump()});
 addEventListener('keydown',e=>{if(e.code==='Space')jump()});
 
+function gameOver(){
+ playing=false;
+ document.getElementById('msg').innerHTML='💔 Game Over!<br>🪙 '+coins+' coins &nbsp; ⭐ '+score+' points';
+ document.getElementById('playBtn').textContent='▶ Play Again';
+ document.getElementById('start').style.display='flex';
+ say('Game over. Try again!');
+}
 document.getElementById('playBtn').onclick=()=>{
- audio=new (window.AudioContext||window.webkitAudioContext)();
+ if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+ coins=0;stars=0;score=0;lives=3;speed=6;frame=0;items=[];invincible=0;
  document.getElementById('start').style.display='none';
  playing=true;startMusic();cheer();
 };
@@ -92,56 +89,60 @@ document.getElementById('soundBtn').onclick=e=>{
  if(!sound&&'speechSynthesis' in window)speechSynthesis.cancel();
 };
 
+const icons={coin:'🪙',star:'⭐',heart:'❤️',rock:'🪨',cactus:'🌵',log:'🪵'};
+
 function draw(){
  const sky=x.createLinearGradient(0,0,0,H);
  sky.addColorStop(0,'#38bdf8');sky.addColorStop(.65,'#bae6fd');sky.addColorStop(1,'#fef3c7');
  x.fillStyle=sky;x.fillRect(0,0,W,H);
-
- x.font='80px serif';x.fillText('☀️',W-115,95);
+ x.font='76px serif';x.fillText('☀️',W-110,92);
  clouds.forEach(cl=>{x.font=cl.s+'px serif';x.fillText('☁️',cl.x,cl.y);if(playing)cl.x-=1;if(cl.x<-100)cl.x=W+50});
 
- x.fillStyle='#4ade80';
- x.beginPath();x.moveTo(0,ground);
- for(let i=0;i<=W;i+=80)x.lineTo(i,ground-70-Math.sin((i+frame*1.2)/130)*45);
+ x.fillStyle='#86efac';x.beginPath();x.moveTo(0,ground);
+ for(let i=0;i<=W;i+=80)x.lineTo(i,ground-55-Math.sin((i+frame*1.1)/150)*32);
  x.lineTo(W,ground);x.fill();
 
  trees.forEach(t=>{
-  x.font=t.s+'px serif';x.fillText('🌳',t.x,ground-8);
-  if(playing)t.x-=speed*.45;
-  if(t.x<-90){t.x=W+40;t.s=55+Math.random()*45}
+  x.globalAlpha=.75;x.font=t.s+'px serif';x.fillText('🌳',t.x,ground-4);x.globalAlpha=1;
+  if(playing)t.x-=speed*.35;
+  if(t.x<-110)t.x=W+80;
  });
 
  x.fillStyle='#92400e';x.fillRect(0,ground,W,H-ground);
  x.fillStyle='#65a30d';x.fillRect(0,ground,W,22);
 
  if(playing){
-  frame++;score=Math.floor(frame/18);
-  if(frame%78===0)spawn();
-  roo.vy+=0.85;roo.y+=roo.vy;
+  frame++;score=Math.floor(frame/18)+stars*10;
+  speed=6+Math.min(4,frame/1800);
+  if(frame%82===0)spawn();
+  if(invincible>0)invincible--;
+  roo.vy+=.85;roo.y+=roo.vy;
   if(roo.y>=ground-roo.size){roo.y=ground-roo.size;roo.vy=0;roo.jumping=false}
  }
 
  items=items.filter(it=>{
   if(playing)it.x-=speed;
-  x.font=it.size+'px serif';
-  x.fillText(it.type==='coin'?'🪙':'🪨',it.x,it.y+it.size);
-  const hit=it.x<155&&it.x+it.size>75&&it.y<roo.y+roo.size-12&&it.y+it.size>roo.y+18;
-  if(hit&&playing){
-   if(it.type==='coin'){coins++;coinSound();if(coins%5===0)cheer()}
-   else{tone(150,.35,'sawtooth',.12);speed=Math.max(5,speed-1)}
+  x.font=it.size+'px serif';x.fillText(icons[it.type],it.x,it.y+it.size);
+  const hit=playing&&it.x<roo.x+78&&it.x+it.size>roo.x+18&&it.y<roo.y+roo.size-14&&it.y+it.size>roo.y+20;
+  if(hit){
+   if(it.type==='coin'){coins++;tone(950,.12,'sine',.14);tone(1420,.22,'sine',.14,.09);if(coins%5===0)cheer()}
+   else if(it.type==='star'){stars++;tone(1046,.15,'triangle',.15);tone(1568,.3,'triangle',.15,.1);say('Star!')}
+   else if(it.type==='heart'){if(lives<5)lives++;tone(659,.2,'sine',.15);tone(988,.35,'sine',.15,.12);say('Extra life!')}
+   else if(invincible===0){
+    lives--;invincible=90;hurtSound();
+    if(lives<=0){gameOver()}
+   }
    return false;
   }
-  return it.x>-80;
+  return it.x>-90;
  });
 
- x.save();
- x.translate(165,roo.y+roo.size);
- x.scale(-1,1);
- x.font=roo.size+'px serif';
- x.fillText('🦘',0,0);
- x.restore();
+ if(!(invincible>0&&Math.floor(frame/6)%2===0)){
+  x.save();x.translate(roo.x+roo.size,roo.y+roo.size);x.scale(-1,1);
+  x.font=roo.size+'px serif';x.fillText('🦘',0,0);x.restore();
+ }
 
- document.getElementById('score').textContent='🪙 '+coins+'  ⭐ '+score;
+ document.getElementById('score').textContent='❤️'.repeat(Math.max(0,lives))+' 🪙 '+coins+' ⭐ '+score;
  requestAnimationFrame(draw);
 }
 draw();
