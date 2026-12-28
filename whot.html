@@ -195,8 +195,7 @@ function render(){
   e.style.display=p.active?'block':'none';
   e.className='player'+(turn==i?' turn':'');
   if(i==0)e.style.position='static';
-e.innerHTML=(i>0?`<img class="face" src="${/ther/i.test(p.name)?'IMG-20261228-WA7134.jpg':/onyi/i.test(p.name)?'IMG-20261228-WA1985.jpg':'IMG-20261228-WA6244.jpg'}">`:'')+`<span class="name">${p.name} • ${p.hand.length}</span>`+(lastWords[i]?`<div class="bubble">${lastWords[i]}</div>`:'')+(i>0?`<div class="backs">${'🂠'.repeat(Math.min(p.hand.length,8))}</div>`:'');
- }); hand.innerHTML=players[0].hand.map((c,i)=>cardHTML(c,turn==0&&playable(c),i)).join('');
+e.innerHTML=(i>0?`<img class="face" src="${/ther/i.test(p.name)?'IMG-20261228-WA7134.jpg':/onyi/i.test(p.name)?'IMG-20261228-WA1985.jpg':'IMG-20261228-WA6244.jpg'}">`:'')+`<span class="name">${p.name} • ${p.hand.length}</span>`+(lastWords[i]?`<div class="bubble">${lastWords[i]}</div>`:''); }); hand.innerHTML=players[0].hand.map((c,i)=>cardHTML(c,turn==0&&playable(c),i)).join('');
 }
 function msg(t){document.getElementById('msg').textContent=t}
  function toggleSound(){
