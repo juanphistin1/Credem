@@ -203,6 +203,28 @@ function draw(){
  document.getElementById('score').textContent='❤️'.repeat(Math.max(0,lives))+' 🪙 '+coins+' ⭐ '+score;
 }
 draw();
+</script><script>
+let kPaid=false;
+new MutationObserver(function(){
+  const m=document.getElementById('msg');
+  if(!m) return;
+  if(!m.textContent.includes('Game Over')){kPaid=false;return}
+  if(kPaid) return;
+  kPaid=true;
+  const match=m.textContent.match(/(\d+)\s*coins/i);
+  const got=match?parseInt(match[1]):0;
+  let reward=Math.min(got,20);
+  const today=new Date().toISOString().slice(0,10);
+  if(localStorage.credemGameBonus!==today){
+    localStorage.credemGameBonus=today;
+    reward+=5;
+  }
+  if(reward>0){
+    const bal=parseInt(localStorage.getItem('credemCoins')||'0');
+    localStorage.setItem('credemCoins',bal+reward);
+    m.innerHTML+='<br>💰 +'+reward+' Credem coins added!';
+  }
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
 </script>
 </body>
 </html>
