@@ -1,0 +1,19 @@
+{
+  "name": "Whot",
+  "short_name": "Whot",
+  "id": "/whot.html",
+  "start_url": "/whot.html",
+  "scope": "/whot.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14532d",
+  "theme_color": "#14532d",
+  "icons": [
+    {
+      "src": "IMG-20261228-WA6244.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
