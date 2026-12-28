@@ -1370,25 +1370,6 @@ function addDashboardGames(){
 }
 new MutationObserver(addDashboardGames).observe(document.body,{childList:true,subtree:true});
 addDashboardGames();
-</script><script>
-function addMemoryBtn(){
-  const box=document.getElementById('dashGames');
-  if(!box||document.getElementById('dashMemory')) return;
-  const b=document.createElement('button');
-  b.id='dashMemory';
-  b.textContent='🧠 Memory Match';
-  b.style.cssText='width:48%;padding:10px;margin:0 0 10px;border:0;background:#db2777;color:#fff;border-radius:12px;font-weight:bold;font-size:14px';
-  b.onclick=function(){
-    const grid=document.getElementById('mGrid');
-    const again=document.getElementById('mAgain');
-    if(!grid||!again){alert('Memory loading, try again');return}
-    grid.parentElement.style.display='block';
-    again.click();
-  };
-  box.parentElement.insertBefore(b,box.nextSibling);
-}
-new MutationObserver(addMemoryBtn).observe(document.body,{childList:true,subtree:true});
-addMemoryBtn();
 </script>
 </body>
 </html>
