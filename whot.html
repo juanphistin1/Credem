@@ -74,7 +74,7 @@ body{margin:0;font-family:Arial;background:#5a3418;color:#fff;overflow:hidden}
 <h2 id="resultTitle"></h2><div id="resultText"></div><br>
 <button class="btn" id="resultBtn"></button></div></div>
 <script>
-const SHAPES={circle:['●','#dc2626'],triangle:['▲','#16a34a'],cross:['✚','#2563eb'],square:['■','#9333ea'],star:['★','#ea580c'],whot:['WHOT','#111']};
+const SHAPES={circle:['●','#dc2626'],triangle:['▲','#16a34a'],cross:['✚','#2563eb'],square:['■','#9333ea'],star:['★','#ea580c'],whot:['','#111']};
 let players=[],deck=[],discard=[],turn=0,pending=0,pendingNum=0,needShape='',mode=4,sound=true,busy=false,lastWords={};
 let musicOn=false,audioCtx=null,musicTimer=null,notePos=0;
 const melody=[523,587,659,784,659,587,523,0,440,523,587,659,587,523,440,0,392,440,523,587,523,440,392,0];
