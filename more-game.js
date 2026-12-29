@@ -19,3 +19,23 @@
   addGame('moreMemory','🧠 Memory Match','#7c3aed','#fff','Memory Match');
   addGame('moreWhot','🇳🇬 Naija Whot','#16a34a','#fff','Whot');
 })();
+(function(){
+  setInterval(function(){
+    var btn=document.getElementById('coinsBtn');
+    if(!btn) return;
+    btn.style.display='none';
+
+    document.querySelectorAll('#moreMenu button').forEach(function(el){
+      if(el.textContent.includes('Coins') && !el.dataset.coinWired){
+        el.dataset.coinWired='1';
+        el.addEventListener('click',function(e){
+          e.preventDefault();
+          e.stopPropagation();
+          var close=document.getElementById('moreClose');
+          if(close) close.click();
+          setTimeout(function(){ btn.click(); },100);
+        },true);
+      }
+    });
+  },500);
+})();
