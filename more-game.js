@@ -200,11 +200,4 @@
     if(!document.hidden)pull();
   });
 })();
-setTimeout(async function(){
-  alert('identity: '+localStorage.getItem('credemIdentity')+
-        '\ndb type: '+(typeof db));
-  try{
-    var r=await db.from('personal_notes').select('*');
-    alert('Supabase reply: '+JSON.stringify(r).slice(0,600));
-  }catch(e){ alert('Error: '+e.message); }
-},2000);
+
