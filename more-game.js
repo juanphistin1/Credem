@@ -107,3 +107,96 @@
     m.appendChild(b);
   },500);
 })();
+/* Personal Notes Supabase sync */
+(function(){
+  var KEY='credem_notes', busy=false, timer=null;
+
+  function uid(){
+    try{
+      var x=JSON.parse(localStorage.getItem('credemIdentity')||'null');
+      return x&&x.id?String(x.id):null;
+    }catch(e){return null;}
+  }
+  function local(){
+    try{return JSON.parse(localStorage.getItem(KEY)||'[]');}
+    catch(e){return [];}
+  }
+  function row(n,u){
+    return {
+      id:String(n.id), user_id:u,
+      title:n.title||'', body:n.body||'',
+      created_at:n.created_at||n.id,
+      updated_at:n.updated_at||n.created_at||n.id,
+      deleted:false
+    };
+  }
+
+  async function push(oldNotes,newNotes){
+    var u=uid();
+    if(!u||typeof db==='undefined')return;
+    try{
+      if(newNotes.length)
+        await db.from('personal_notes')
+          .upsert(newNotes.map(function(n){return row(n,u);}));
+      var gone=oldNotes.filter(function(o){
+        return !newNotes.some(function(n){return String(n.id)===String(o.id);});
+      });
+      for(var i=0;i<gone.length;i++){
+        await db.from('personal_notes')
+          .update({deleted:true,updated_at:Date.now()})
+          .eq('id',String(gone[i].id)).eq('user_id',u);
+      }
+    }catch(e){}
+  }
+
+  async function pull(){
+    var u=uid();
+    if(!u||typeof db==='undefined'||busy)return;
+    busy=true;
+    try{
+      var r=await db.from('personal_notes').select('*').eq('user_id',u);
+      if(r.error)throw r.error;
+      var notes=local(), changed=false;
+
+      (r.data||[]).forEach(function(c){
+        var i=notes.findIndex(function(n){return String(n.id)===String(c.id);});
+        if(c.deleted){
+          if(i>-1){notes.splice(i,1);changed=true;}
+        }else if(i===-1){
+          notes.push({id:isNaN(+c.id)?c.id:+c.id,title:c.title,body:c.body,
+            created_at:+c.created_at,updated_at:+c.updated_at});
+          changed=true;
+        }else if((+c.updated_at)>(notes[i].updated_at||notes[i].created_at||0)){
+          notes[i].title=c.title;notes[i].body=c.body;
+          notes[i].updated_at=+c.updated_at;changed=true;
+        }
+      });
+
+      if(changed){
+        origSet.call(localStorage,KEY,JSON.stringify(notes));
+        var s=document.getElementById('noteSearch');
+        if(s)s.dispatchEvent(new Event('input'));
+      }
+      /* upload any local notes not yet in cloud */
+      push([],notes);
+    }catch(e){}
+    busy=false;
+  }
+
+  var origSet=localStorage.setItem;
+  localStorage.setItem=function(k,v){
+    var old=(k===KEY)?local():null;
+    origSet.apply(localStorage,arguments);
+    if(k===KEY&&old){
+      clearTimeout(timer);
+      timer=setTimeout(function(){
+        try{push(old,JSON.parse(v||'[]'));}catch(e){}
+      },400);
+    }
+  };
+
+  setTimeout(pull,1500);
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden)pull();
+  });
+})();
