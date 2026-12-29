@@ -109,13 +109,41 @@
 })();
 /* Personal Notes Supabase sync */
 (function(){
-  var KEY='credem_notes', busy=false, timer=null;
-
+  var KEY='credem_notes', busy=false, timer=null, NK=null;
   function uid(){
     try{
       var x=JSON.parse(localStorage.getItem('credemIdentity')||'null');
       return x&&x.id?String(x.id):null;
     }catch(e){return null;}
+  }
+  function nb64(a){var s='';a.forEach(function(b){s+=String.fromCharCode(b)});return btoa(s)}
+  function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+  async function notesKey(){
+    if(NK)return NK;
+    try{
+      var x=JSON.parse(localStorage.getItem('credemIdentity')||'{}');
+      var w=Array.isArray(x.words)?x.words.join(' '):String(x.words||'');
+      if(!w&&typeof identity!=='undefined'&&identity.words)
+        w=Array.isArray(identity.words)?identity.words.join(' '):String(identity.words);
+      if(!w)return null;
+      var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('credem-notes:'+w.toLowerCase().trim()));
+      NK=new Uint8Array(buf);return NK;
+    }catch(e){return null}
+  }
+  function encNote(s){
+    if(!NK||!s)return s||'';
+    var nonce=nacl.randomBytes(24);
+    var box=nacl.secretbox(new TextEncoder().encode(s),nonce,NK);
+    return 'enc1:'+nb64(nonce)+':'+nb64(box);
+  }
+  function decNote(s){
+    if(!s||String(s).indexOf('enc1:')!==0)return s||'';
+    if(!NK)return '';
+    try{
+      var p=String(s).split(':');
+      var out=nacl.secretbox.open(unb64(p[2]),unb64(p[1]),NK);
+      return out?new TextDecoder().decode(out):'';
+    }catch(e){return ''}
   }
   function local(){
     try{return JSON.parse(localStorage.getItem(KEY)||'[]');}
@@ -124,16 +152,16 @@
   function row(n,u){
     return {
       id:String(n.id), user_id:u,
-      title:n.title||'', body:n.body||'',
+      title:encNote(n.title), body:encNote(n.body),
       created_at:n.created_at||n.id,
       updated_at:n.updated_at||n.created_at||n.id,
       deleted:false
     };
   }
-
   async function push(oldNotes,newNotes){
     var u=uid();
     if(!u||typeof db==='undefined')return;
+    if(!await notesKey())return;
     try{
       if(newNotes.length)
         await db.from('personal_notes')
@@ -143,21 +171,22 @@
       });
       for(var i=0;i<gone.length;i++){
         await db.from('personal_notes')
-          .update({deleted:true,updated_at:Date.now()})
+          .update({deleted:true,title:'',body:'',updated_at:Date.now()})
           .eq('id',String(gone[i].id)).eq('user_id',u);
       }
     }catch(e){}
   }
-
   async function pull(){
     var u=uid();
     if(!u||typeof db==='undefined'||busy)return;
     busy=true;
+    await notesKey();
     try{
       var r=await db.from('personal_notes').select('*').eq('user_id',u);
       if(r.error)throw r.error;
+      if(!NK&&(r.data||[]).some(function(x){return String(x.title||'').indexOf('enc1:')===0||String(x.body||'').indexOf('enc1:')===0})){busy=false;return;}
+      (r.data||[]).forEach(function(x){x.title=decNote(x.title);x.body=decNote(x.body);});
       var notes=local(), changed=false;
-
       (r.data||[]).forEach(function(c){
         var i=notes.findIndex(function(n){return String(n.id)===String(c.id);});
         if(c.deleted){
@@ -171,18 +200,15 @@
           notes[i].updated_at=+c.updated_at;changed=true;
         }
       });
-
       if(changed){
         origSet.call(localStorage,KEY,JSON.stringify(notes));
         var s=document.getElementById('noteSearch');
         if(s)s.dispatchEvent(new Event('input'));
       }
-      /* upload any local notes not yet in cloud */
       push([],notes);
     }catch(e){}
     busy=false;
   }
-
   var origSet=localStorage.setItem;
   localStorage.setItem=function(k,v){
     var old=(k===KEY)?local():null;
@@ -194,10 +220,8 @@
       },400);
     }
   };
-
   setTimeout(pull,1500);
   document.addEventListener('visibilitychange',function(){
     if(!document.hidden)pull();
   });
 })();
-
