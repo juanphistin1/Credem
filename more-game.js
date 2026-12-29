@@ -48,3 +48,13 @@
     });
   },500);
 })();
+(function(){
+  setInterval(function(){
+    var h=[...document.querySelectorAll('button')].find(x=>['☰','☰ More','More'].includes(x.textContent.trim()));
+    var x=document.getElementById('moreClose');
+    if(!h||!x||h.dataset.fixed)return;
+    h.dataset.fixed='1';
+    h.addEventListener('click',function(){h.style.display='none'});
+    x.addEventListener('click',function(){h.style.display=''});
+  },500);
+})();
