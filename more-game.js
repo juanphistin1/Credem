@@ -42,7 +42,7 @@
 (function(){
   setInterval(function(){
     document.querySelectorAll('button').forEach(function(el){
-      if(el.textContent.includes('🆔')){
+      if(el.textContent.trim()=='🪪 ID'){
         el.style.display='none';
       }
     });
