@@ -39,3 +39,12 @@
     });
   },500);
 })();
+(function(){
+  setInterval(function(){
+    document.querySelectorAll('button').forEach(function(el){
+      if(el.textContent.includes('🆔')){
+        el.style.display='none';
+      }
+    });
+  },500);
+})();
