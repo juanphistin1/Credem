@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credem Security - NaCl, AES-GCM 256, No Phone Number</title>
+<meta name="description" content="Credem uses TweetNaCl Curve25519, XSalsa20-Poly1305 and AES-GCM 256. No name, no phone number, no email. Only the intended receiver can open a locked message.">
+<style>
+body{background:#0b1220;color:#e5e7eb;font-family:Arial,sans-serif;margin:0;padding:24px;line-height:1.6}
+main{max-width:760px;margin:auto}
+h1{color:#22c55e}h2{color:#fff;margin-top:28px}
+a{color:#22c55e}.card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:18px}
+</style>
+</head>
+<body><main>
+<h1>🔐 Credem Security</h1>
+<p>Only the intended receiver can open a Locked message. No names. No phone numbers. No email.</p>
+<div class="card"><strong>Overall rating: 8/10 for a web MVP</strong><br>Strong modern encryption, correct random values, clear anonymity model.</div>
+<h2>Cryptography in use</h2>
+<ul>
+<li>TweetNaCl nacl.box (Curve25519 + XSalsa20-Poly1305) for private and sealed messages, 24-byte random nonce</li>
+<li>TweetNaCl nacl.secretbox for private notes</li>
+<li>AES-GCM 256-bit for sealed files, random 12-byte IV</li>
+<li>PBKDF2-HMAC-SHA256, 100,000 iterations, 16-byte random salt for secret files</li>
+<li>SHA-256 for deriving identity keypair from recovery words</li>
+<li>HTTPS enforced</li>
+</ul>
+<h2>Strengths</h2>
+<ul>
+<li>Authenticated encryption, tampering is detected</li>
+<li>Random nonce, IV and salt per operation</li>
+<li>No phone number or email required</li>
+<li>Sealed content can travel through WhatsApp, only the right ID can open it</li>
+</ul>
+<h2>Upgrade path</h2>
+<p>Future upgrade: Argon2id for key derivation, replacing fast SHA-256 for recovery words and strengthening PBKDF2.</p>
+<p><a href="/">← Back to Credem</a></p>
+</main></body></html>
