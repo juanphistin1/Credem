@@ -138,7 +138,8 @@ let confirmIndex = 0;
 let currentChat = null;
 let allMessages = [];
 async function deriveKeyPair(words) {
-const data = new TextEncoder().encode("credem-box-v2:" + words.join(" ").toLowerCase().trim());  const buf = await crypto.subtle.digest("SHA-256", data);
+const data = new TextEncoder().encode("credem-box-v2:" + words.join(" ").toLowerCase().trim());  
+  const buf = await crypto.subtle.digest("SHA-256", data);
   return nacl.box.keyPair.fromSecretKey(new Uint8Array(buf));
 }
 async function ensurePublicKey() {
@@ -170,7 +171,6 @@ async function decryptFrom(senderId, cipherB64) {
   do { crypto.getRandomValues(a); } while (a[0] >= limit);
   return a[0] % max;
 }
-function createIdentity() {
 function createIdentity() {
 const id = String(100000 + secureInt(900000));  const words = [];
   while (words.length < 12) {
