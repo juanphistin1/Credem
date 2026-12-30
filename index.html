@@ -170,7 +170,12 @@ async function decryptFrom(senderId, cipherB64) {
   const limit = Math.floor(4294967296 / max) * max;
   do { crypto.getRandomValues(a); } while (a[0] >= limit);
   return a[0] % max;
-}
+}function secureCode(n) {
+  const c = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  let s = "";
+  while (s.length < n) s += c[secureInt(c.length)];
+  return s;
+      }
 function createIdentity() {
 const id = String(100000 + secureInt(900000));  const words = [];
   while (words.length < 12) {
@@ -185,8 +190,7 @@ const w = list[secureInt(list.length)];
   document.getElementById("result").innerHTML = html;
 }
 function startConfirm() {
-  confirmIndex = Math.floor(Math.random() * 12);
-  document.getElementById("step1").classList.add("hidden");
+confirmIndex = secureInt(12);  document.getElementById("step1").classList.add("hidden");
   document.getElementById("step2").classList.remove("hidden");
   document.getElementById("question").textContent = "Type word number " + (confirmIndex + 1);
 }
@@ -331,7 +335,7 @@ async function makeNonsense() {
   catch(e) { alert(e.message); return; }
   const res = await db.from("messages").insert({ sender_id: identity.id, receiver_ids:[receiver], body:cipher, is_individual:true }).select("id").single();
   if (res.error) { alert("Save failed: " + res.error.message); return; }
-  document.getElementById("waOutput").value = "C" + res.data.id.toString(36).toUpperCase() + "X" + Math.random().toString(36).slice(2,8).toUpperCase();
+  document.getElementById("waOutput").value = "C" + res.data.id.toString(36).toUpperCase() + "X" + secureCode(6)
   alert("Short code ready. Copy it and share on WhatsApp.");
 }
 function copyCode() {
@@ -360,7 +364,7 @@ async function makeSealFile() {
     const res = await db.from("messages").insert({sender_id:identity.id, receiver_ids:[receiver], body:cipher, is_individual:true, attachment_url:pkg.url, attachment_type:"application/octet-stream", attachment_name:"sealed-file.bin"}).select("id").single();
     if (res.error) { alert("Save failed: " + res.error.message); return; }
     saveSentPkg(res.data.id, pkg);
-    document.getElementById("waFileOutput").value = "C" + res.data.id.toString(36).toUpperCase() + "X" + Math.random().toString(36).slice(2,8).toUpperCase();
+    document.getElementById("waFileOutput").value = "C" + res.data.id.toString(36).toUpperCase() + "X" + secureCode(6)
     alert("File short code ready. Copy it and share on WhatsApp.");
   } catch(e) { alert(e.message); }
 }
@@ -486,8 +490,7 @@ const link = location.origin + location.pathname + '?chat=' + myId + '&ref=' + m
   setTimeout(()=>{ (document.querySelector('main')||document.body).appendChild(box); loadGroups(); },700);
 
   const myId=()=>Number(identity.id);
-  const code=()=>Math.random().toString(36).slice(2,8).toUpperCase();
-  let current=null;
+const code = () => secureCode(6);  let current=null;
 
   async function loadGroups(){
 const {data:m}=await db.from('credem_group_members').select('group_id,role').eq('user_id',myId()).eq('status','approved');    const list=document.getElementById('gList'); if(!list) return;
@@ -958,7 +961,7 @@ let RELAYS=['wss://relay.damus.io','wss://nos.lol','wss://relay.nostr.band'];
 async function loadNostr(){if(window.NostrTools)return;await new Promise((res,rej)=>{let s=document.createElement('script');s.src='https://unpkg.com/nostr-tools@2.7.2/lib/nostr.bundle.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function relayPub(code,data){await loadNostr();let sk=NostrTools.generateSecretKey();let ev=NostrTools.finalizeEvent({kind:30078,created_at:Math.floor(Date.now()/1000),tags:[['d',code]],content:data},sk);await Promise.allSettled(RELAYS.map(u=>new Promise(res=>{let ws=new WebSocket(u),t=setTimeout(()=>{try{ws.close()}catch(e){}res()},4000);ws.onopen=()=>ws.send(JSON.stringify(['EVENT',ev]));ws.onmessage=m=>{if(String(m.data).includes('"OK"')){clearTimeout(t);ws.close();res()}};ws.onerror=()=>{clearTimeout(t);res()}})))}
 async function relayGet(code){let found=[];await Promise.allSettled(RELAYS.map(u=>new Promise(res=>{let ws=new WebSocket(u),sub='c'+Math.random().toString(36).slice(2,8),t=setTimeout(()=>{try{ws.close()}catch(e){}res()},5000);ws.onopen=()=>ws.send(JSON.stringify(['REQ',sub,{kinds:[30078],'#d':[code]}]));ws.onmessage=m=>{try{let x=JSON.parse(m.data);if(x[0]=='EVENT'&&x[2]&&x[2].content)found.push(x[2].content);if(x[0]=='EOSE'){clearTimeout(t);ws.close();res()}}catch(e){}};ws.onerror=()=>{clearTimeout(t);res()}})));return [...new Set(found)]}
-doEnc.onclick=async()=>{if(!encText.value||!encKey.value)return alert('Type message and key');let suf=Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'0');let s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await encKeyFn(encKey.value.trim().toLowerCase(),s),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({t:encText.value,c:suf,exp:(+expNum.value>0?Date.now()+ +expNum.value* +expUnit.value:0)})));let data='ENC:'+b64(s)+'.'+b64(iv)+'.'+b64(c);let r=await db.from('messages').insert({sender_id:(typeof identity!=='undefined'&&identity?identity.id:'stranger'),receiver_ids:['stranger'],body:data,is_individual:true}).select('id').single();if(r.error)return alert(r.error.message);let code='S'+r.data.id.toString(36).toUpperCase()+'X'+suf;encOut.value='Sending to relays...';try{await relayPub(code,data)}catch(e){console.log(e)}encOut.value=code;alert('Short code ready. Give receiver code + key separate.')};copyEnc.onclick=()=>{navigator.clipboard.writeText(encOut.value);alert('Copied')};
+doEnc.onclick=async()=>{if(!encText.value||!encKey.value)return alert('Type message and key');let suf=secureCode(6);let s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await encKeyFn(encKey.value.trim().toLowerCase(),s),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({t:encText.value,c:suf,exp:(+expNum.value>0?Date.now()+ +expNum.value* +expUnit.value:0)})));let data='ENC:'+b64(s)+'.'+b64(iv)+'.'+b64(c);let r=await db.from('messages').insert({sender_id:(typeof identity!=='undefined'&&identity?identity.id:'stranger'),receiver_ids:['stranger'],body:data,is_individual:true}).select('id').single();if(r.error)return alert(r.error.message);let code='S'+r.data.id.toString(36).toUpperCase()+'X'+suf;encOut.value='Sending to relays...';try{await relayPub(code,data)}catch(e){console.log(e)}encOut.value=code;alert('Short code ready. Give receiver code + key separate.')};copyEnc.onclick=()=>{navigator.clipboard.writeText(encOut.value);alert('Copied')};
 doDec.onclick=async()=>{try{let code=decCode.value.trim().toUpperCase();if(!/^S[0-9A-Z]+X[0-9A-Z]{6}$/.test(code)){decOut.value='';alert('Wrong key or code');return}let datas=await relayGet(code);if(!datas.length){let id=parseInt(code.slice(1).split('X')[0],36),r=await db.from('messages').select('*').eq('id',id).single();if(r.data)datas=[r.data.body]}for(let data of datas){try{if(!data.startsWith('ENC:'))continue;let p=data.slice(4).split('.'),k=await encKeyFn(decKey.value.trim().toLowerCase(),ub64(p[0])),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(p[1])},k,ub64(p[2]));let txt=new TextDecoder().decode(d),o;try{o=JSON.parse(txt)}catch(_){o={t:txt}}if(!o.c||o.c!==code.split('X')[1])continue;if(o.exp&&Date.now()>o.exp){decOut.value='This message don expire';return}decOut.value=o.t;return}catch(e){}}decOut.value='';alert('Wrong key or code')}catch(e){decOut.value='';alert('Wrong key or code')}}; </script><script> let q=new URLSearchParams(location.search).get('code');if(q){decCode.value=q.toUpperCase();encBox.style.display='block';}let shBtn=document.createElement('button');shBtn.textContent='💬 Share Code';shBtn.style.cssText='width:100%;padding:10px;margin-top:8px;border-radius:10px;background:#25D366;color:#fff;border:0;font-weight:bold';encOut.after(shBtn);
 shBtn.onclick=()=>{let c=encOut.value.trim();if(!c){alert('Encode first');return}let link=location.origin+location.pathname+'?code='+c;let txt='🔐 I sent you a secret message on Credem\nCode: '+c+'\nOpen: '+link+'\nEnter our secret key to decode';window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')};
   let tsBtn=document.createElement('button');tsBtn.textContent='⏰ Timed Secret';tsBtn.style.cssText='width:100%;padding:14px;margin:15px 0;background:#7c3aed;color:#fff;border:0;border-radius:10px;font-weight:bold';encBox.appendChild(tsBtn);
