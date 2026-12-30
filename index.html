@@ -1436,6 +1436,20 @@ function addDashboardGames(){
 }
 new MutationObserver(addDashboardGames).observe(document.body,{childList:true,subtree:true});
 addDashboardGames();
+</script><script>
+// Hide Private Chat on Lock, Decode, Chats
+document.addEventListener('click', function(e){
+  const t = (e.target.innerText || '').trim();
+  const h = [...document.querySelectorAll('h3')].find(x => x.innerText.includes('Private Chat'));
+  if(!h) return;
+  const box = h.parentElement;
+  if(t.includes('Lock') || t.includes('Decode') || t === 'Chats'){
+    box.style.display = 'none';
+  }
+  if(t.includes('Dashboard')){
+    box.style.display = '';
+  }
+});
 </script>
 </body>
 </html>
