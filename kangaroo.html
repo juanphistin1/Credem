@@ -222,6 +222,7 @@ new MutationObserver(function(){
   if(reward>0){
     const bal=parseInt(localStorage.getItem('credemCoins')||'0');
     localStorage.setItem('credemCoins',bal+reward);
+   localStorage.setItem('credemCoinsDirty','1');
     m.innerHTML+='<br>💰 +'+reward+' Credem coins added!';
   }
 }).observe(document.body,{childList:true,subtree:true,characterData:true});
