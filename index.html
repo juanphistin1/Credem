@@ -379,8 +379,7 @@ function copyFileCode() {
   async function decodeNonsense() {
   const code = document.getElementById("decodeInput").value.trim().toUpperCase();
   if (!code.startsWith("C")) { alert("Not a valid Credem code"); return; }
-  const msgId = parseInt(code.slice(1).split("X")[0], 36);
-  if (!msgId) { alert("Invalid code"); return; }
+const msgId = parseInt(code.slice(1, -7), 36);  if (!msgId) { alert("Invalid code"); return; }
   const res = await db.from("messages").select("*").eq("id", msgId).single();
   const out = document.getElementById("decodeOutput");
   if (res.error || !res.data) { out.textContent = "Message not found."; return; }
