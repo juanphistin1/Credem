@@ -590,6 +590,48 @@ async function openGroup(g,role){
     }
   });
 })();
+</script> <script>
+// Credem Coin Sync
+(async()=>{
+try{
+let owner=localStorage.getItem('credemCoinsOwner');
+let local=parseInt(localStorage.getItem('credemCoins')||'0');
+if(owner && owner!=String(identity.id)) local=0;
+localStorage.setItem('credemCoinsOwner',identity.id);
+
+let showBal=b=>{
+localStorage.setItem('credemCoins',b);
+let d=document.getElementById('dashCoins'); if(d)d.textContent=b;
+let c=document.getElementById('coinBal'); if(c)c.textContent=b;
+};
+
+const {data,error}=await db.from('identities').select('coins').eq('public_id',identity.id).single();
+
+// Offline: use local balance, no wipe am
+if(error || !data){ showBal(local); return; }
+
+let dbCoins=data.coins||0;
+let migrated=localStorage.getItem('credemCoinsMigrated_'+identity.id);
+let dirty=localStorage.getItem('credemCoinsDirty');
+
+// Dirty = offline earning/spending never reach database yet
+let bal=dirty ? local : (!migrated ? Math.max(local,dbCoins) : dbCoins);
+
+showBal(bal);
+localStorage.setItem('credemCoinsMigrated_'+identity.id,'1');
+
+if(bal!=dbCoins){
+const {error:upErr}=await db.from('identities').update({coins:bal}).eq('public_id',identity.id);
+if(!upErr) localStorage.removeItem('credemCoinsDirty');
+}else{
+localStorage.removeItem('credemCoinsDirty');
+}
+}catch(e){
+console.log(e);
+let local=parseInt(localStorage.getItem('credemCoins')||'0');
+let d=document.getElementById('dashCoins'); if(d)d.textContent=local;
+}
+})();
 </script>
   <script>
 // Credem Admin Approvals
