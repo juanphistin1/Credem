@@ -1412,7 +1412,7 @@ function openAvatarPicker(){
 }
 function closeAvatarPicker(){var m=document.getElementById('avModal');if(m)m.remove();}
 async function saveMyAvatar(){
-  var pid=avPid();
+  var pid=avPid().replace(/\D/g,'');
   var vals={avatar:myAv.avatar,avatar_color:myAv.color,avatar_url:myAv.url};
   var res=await db.from('identities').update(vals).eq('public_id',pid).select();
   if(!res.error&&(!res.data||!res.data.length)){
