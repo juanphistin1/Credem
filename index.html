@@ -1336,6 +1336,45 @@ async function loadMyAvatar(){
   if(res.data){myAv.avatar=res.data.avatar;myAv.color=res.data.avatar_color||'#2563eb';myAv.url=res.data.avatar_url;}
   myAv.loaded=true; renderMyAvatar();
 }
+    var avCache={},avPending={};
+function avFaceFor(a,c,s){
+  s=s||28;
+  var st='display:inline-flex;align-items:center;justify-content:center;width:'+s+'px;height:'+s+'px;border-radius:50%;vertical-align:middle;margin-right:6px;font-size:'+Math.round(s*0.6)+'px;overflow:hidden;flex:none';
+  if(a&&(a.indexOf('http')===0||a.indexOf('data:')===0))return '<span style="'+st+';background-image:url('+a+');background-size:cover;background-position:center"></span>';
+  return '<span style="'+st+';background:'+(c||'#2563eb')+'">'+(a||'👤')+'</span>';
+}
+async function fetchAvatars(codes){
+  codes=codes.filter(function(c){return !(c in avCache)&&!avPending[c];});
+  if(!codes.length)return;
+  codes.forEach(function(c){avPending[c]=1;});
+  try{
+    var r=await sb.from('identities').select('code,avatar,avatar_color').in('code',codes);
+    codes.forEach(function(c){avCache[c]=null;delete avPending[c];});
+    (r.data||[]).forEach(function(row){avCache[String(row.code)]=row;});
+  }catch(e){codes.forEach(function(c){delete avPending[c];});}
+}
+function decorateAvatars(){
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  var nodes=[],n;
+  while(n=walker.nextNode()){
+    if(/#\d{2,}/.test(n.nodeValue)&&n.parentElement&&!n.parentElement.closest('.avWrap,button,script,style,textarea,input,select,option'))nodes.push(n);
+  }
+  var codes=[];
+  nodes.forEach(function(t){var m=t.nodeValue.match(/#(\d{2,})/);if(m&&codes.indexOf(m[1])<0)codes.push(m[1]);});
+  fetchAvatars(codes);
+  nodes.forEach(function(t){
+    var m=t.nodeValue.match(/#(\d{2,})/);if(!m)return;
+    var row=avCache[m[1]];if(row===undefined)return;
+    var span=document.createElement('span');span.className='avWrap';
+    span.appendChild(document.createTextNode(t.nodeValue.slice(0,m.index)));
+    var holder=document.createElement('span');
+    holder.innerHTML=avFaceFor(row?row.avatar:null,row?row.avatar_color:null,28);
+    span.appendChild(holder.firstChild);
+    span.appendChild(document.createTextNode(t.nodeValue.slice(m.index)));
+    t.parentNode.replaceChild(span,t);
+  });
+}
+setInterval(decorateAvatars,1500);
 function renderMyAvatar(){
   var d=document.getElementById('dashExtra'); if(!d)return;
   var old=document.getElementById('myAvatarBox'); if(old)old.remove();
