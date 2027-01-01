@@ -1319,6 +1319,57 @@ setInterval(function(){
 x.innerHTML='<hr><h3>👤 My Profile</h3><p class="small">My ID:</p><div class="id" id="dashMyId"></div><h3>💰 Earning Tasks</h3><p>✅ Invite friends to earn coins</p><p>🎮 Play Games: Tap Tap, Memory Match, Naija Whot</p><p><a href="#" onclick="claimCheckin();return false" style="color:#22c55e;font-weight:bold">📅 Daily check-in: Claim coins 👉</a></p><p id="gameTask">🎮 Play 1 game today: +5 bonus coins</p><h3>🏆 Earnings</h3><p class="small">Your coin balance dey for top. More earning history coming next.</p>'; d.appendChild(x);
  if(id)document.getElementById('dashMyId').textContent=id.textContent;
 },1000);
+var AV_EMOJIS=['🦁','🐯','🐺','🦅','🦉','🦊','🐼','🐸','🐙','🐰','🐱','🦩','🦋','🌸','🌺','🌙','⭐','🎭','🥷','🕶️','🃏','🔮','♟️','🔥','⚡','🎧','⚽','🎮'];
+var AV_COLORS=['#2563eb','#9333ea','#16a34a','#ea580c','#db2777','#dc2626','#0d9488','#374151'];
+var AV_PREMIUM=[['🚀',200],['🛡️',200],['🦄',250],['🐉',300],['💎',400],['👑',500]];
+var myAv={avatar:null,color:'#2563eb',url:null,loaded:false};
+function avPid(){var e=document.getElementById('myId');return e?e.textContent.replace('#','').trim():'';}
+function avFace(size){
+  if(myAv.url)return '<img src="'+myAv.url+'" style="width:'+size+'px;height:'+size+'px;border-radius:50%;object-fit:cover">';
+  var inner=myAv.avatar==='ID'?avPid():(myAv.avatar||'👤');
+  var fs=myAv.avatar==='ID'?Math.round(size/3.2):Math.round(size/1.9);
+  return '<div style="width:'+size+'px;height:'+size+'px;border-radius:50%;background:'+myAv.color+';display:flex;align-items:center;justify-content:center;font-size:'+fs+'px;color:#fff;font-weight:bold;margin:8px auto">'+inner+'</div>';
+}
+async function loadMyAvatar(){
+  var pid=avPid(); if(!pid||myAv.loaded)return;
+  var res=await db.from('identities').select('avatar,avatar_color,avatar_url').eq('public_id',pid).single();
+  if(res.data){myAv.avatar=res.data.avatar;myAv.color=res.data.avatar_color||'#2563eb';myAv.url=res.data.avatar_url;}
+  myAv.loaded=true; renderMyAvatar();
+}
+function renderMyAvatar(){
+  var d=document.getElementById('dashExtra'); if(!d)return;
+  var box=document.getElementById('myAvatarBox');
+  if(!box){box=document.createElement('div');box.id='myAvatarBox';box.style.textAlign='center';d.insertBefore(box,d.children[1]||null);}
+  box.innerHTML=avFace(84)+'<button onclick="openAvatarPicker()" style="width:auto;padding:8px 16px">Change avatar</button>';
+}
+function openAvatarPicker(){
+  closeAvatarPicker();
+  var m=document.createElement('div');m.id='avModal';
+  m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;overflow:auto;padding:16px';
+  var h='<div style="background:#111827;color:#fff;border-radius:16px;padding:16px;max-width:420px;margin:24px auto">';
+  h+='<h3 style="margin-top:0">Choose avatar</h3><div id="avPreview" style="text-align:center">'+avFace(84)+'</div>';
+  h+='<p><b>Colour</b></p><div style="display:flex;gap:8px;flex-wrap:wrap">';
+  AV_COLORS.forEach(function(c){h+='<button onclick="pickAvColor(\''+c+'\')" style="width:38px;height:38px;border-radius:50%;background:'+c+';border:2px solid #fff;padding:0"></button>';});
+  h+='</div><p><b>Free</b></p><div style="display:flex;gap:6px;flex-wrap:wrap">';
+  AV_EMOJIS.forEach(function(e){h+='<button onclick="pickAvEmoji(\''+e+'\')" style="width:46px;height:46px;font-size:24px;padding:0">'+e+'</button>';});
+  h+='<button onclick="pickAvEmoji(\'ID\')" style="width:46px;height:46px;font-size:14px;padding:0">#ID</button></div>';
+  h+='<p><b>Premium</b></p><div style="display:flex;gap:6px;flex-wrap:wrap">';
+  AV_PREMIUM.forEach(function(p){h+='<button onclick="alert(\'Premium unlock coming next: '+p[1]+' coins\')" style="width:58px;height:52px;font-size:20px;padding:0">'+p[0]+'<br><span style="font-size:10px">🔒 '+p[1]+'</span></button>';});
+  h+='</div><button onclick="alert(\'Photo unlock coming next: 1000 coins\')" style="margin-top:12px">🖼️ Upload photo 🔒 1000 coins</button>';
+  h+='<button onclick="closeAvatarPicker()" style="margin-top:8px;background:#374151">Close</button></div>';
+  m.innerHTML=h;document.body.appendChild(m);
+}
+function closeAvatarPicker(){var m=document.getElementById('avModal');if(m)m.remove();}
+async function saveMyAvatar(){
+  var pid=avPid();
+  var res=await db.from('identities').update({avatar:myAv.avatar,avatar_color:myAv.color,avatar_url:myAv.url}).eq('public_id',pid);
+  if(res.error)alert(res.error.message);
+  renderMyAvatar();
+  var p=document.getElementById('avPreview');if(p)p.innerHTML=avFace(84);
+}
+function pickAvEmoji(e){myAv.avatar=e;myAv.url=null;saveMyAvatar();}
+function pickAvColor(c){myAv.color=c;saveMyAvatar();}
+setInterval(function(){loadMyAvatar();renderMyAvatar();},1000);
     </script><script>
    function gameDone(){
 var today=new Date().toISOString().slice(0,10);
