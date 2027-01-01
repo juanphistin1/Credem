@@ -1348,10 +1348,13 @@ async function fetchAvatars(codes){
   if(!codes.length)return;
   codes.forEach(function(c){avPending[c]=1;});
   try{
-    var r=await sb.from('identities').select('code,avatar,avatar_color').in('code',codes);
+    var look=codes.concat(codes.map(function(c){return '#'+c;}));
+    var r=await sb.from('identities').select('code,avatar,avatar_color').in('code',look);
     codes.forEach(function(c){avCache[c]=null;delete avPending[c];});
-    (r.data||[]).forEach(function(row){avCache[String(row.code)]=row;});
-  }catch(e){codes.forEach(function(c){delete avPending[c];});}
+    (r.data||[]).forEach(function(row){avCache[String(row.code).replace('#','')]=row;});
+  }catch(e){
+    codes.forEach(function(c){avCache[c]=null;delete avPending[c];});
+  }
 }
 function decorateAvatars(){
   var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
