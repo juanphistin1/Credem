@@ -1436,8 +1436,7 @@ return 5;
    }   
 async function claimCheckin(){
 var idEl=document.getElementById('myId');
-var pid=idEl?idEl.textContent.replace('#','').trim():'';
-if(!pid){alert('Login first');return}
+var pid=idEl?idEl.textContent.replace(/\D/g,''):'';if(!pid){alert('Login first');return}
 var today=new Date().toISOString().slice(0,10);
 var yest=new Date(Date.now()-86400000).toISOString().slice(0,10);
 var res=await db.from('identities').select('coins,streak,last_checkin').eq('public_id',pid).single();
