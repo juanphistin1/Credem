@@ -194,10 +194,22 @@ confirmIndex = secureInt(12);  document.getElementById("step1").classList.add("h
   document.getElementById("step2").classList.remove("hidden");
   document.getElementById("question").textContent = "Type word number " + (confirmIndex + 1);
 }
+function getDeviceId() {
+  let d = localStorage.getItem("credemDeviceId");
+  if (!d) {
+    d = crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random();
+    localStorage.setItem("credemDeviceId", d);
+  }
+  return d;
+}
 async function confirmWord() {
   const ans = document.getElementById("answer").value.trim().toLowerCase();
   if (ans !== pending.words[confirmIndex]) { alert("Wrong word. Try again."); return; }
-  const res = await db.from("identities").insert({ public_id: pending.id, word_hash: await hashWords(pending.words) });
+  const deviceId = getDeviceId();
+  const existing = await db.from("identities").select("public_id", { count: "exact", head: true }).eq("device_id", deviceId);
+  if (existing.error) { alert("Supabase error: " + existing.error.message); return; }
+  if (existing.count >= 3) { alert("This browser has reached 3 IDs. Restore an existing ID instead."); return; }
+  const res = await db.from("identities").insert({ public_id: pending.id, word_hash: await hashWords(pending.words), device_id: deviceId });
   if (res.error) { alert("Supabase error: " + res.error.message); return; }
   identity = pending;
   localStorage.setItem("credemIdentity", JSON.stringify(identity));
@@ -210,6 +222,7 @@ async function restoreIdentity() {
   const res = await db.from("identities").select("*").eq("public_id", id).single();
   if (res.error || !res.data) { alert("Identity not found."); return; }
   if (res.data.word_hash !== await hashWords(words)) { alert("Words do not match."); return; }
+    if (!res.data.device_id) { await db.from("identities").update({ device_id: getDeviceId() }).eq("public_id", id); }
   identity = { id, words };
   localStorage.setItem("credemIdentity", JSON.stringify(identity));
   await showApp();
