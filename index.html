@@ -1341,7 +1341,15 @@ function renderMyAvatar(){
   var old=document.getElementById('myAvatarBox'); if(old)old.remove();
   var h=d.querySelector('h3'); if(!h)return;
   var html='<span onclick="openAvatarPicker()" title="Change avatar" style="cursor:pointer;display:inline-block;vertical-align:middle">'+avFace(44)+'</span> My Profile';
-  if(h.innerHTML!==html)h.innerHTML=html;
+  if(h.innerHTML!==html)h.innerHTML=html;  var btns=document.querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){
+    if(btns[i].textContent.indexOf('Profile / Dashboard')>-1){
+      var bh='<span style="display:inline-block;vertical-align:middle;margin:-4px 8px -4px 0">'+avFace(34)+'</span>Profile / Dashboard';
+      if(btns[i].innerHTML!==bh)btns[i].innerHTML=bh;
+      btns[i].style.textAlign='left';
+      break;
+    }
+  }
 }
 function openAvatarPicker(){
   closeAvatarPicker();
