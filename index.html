@@ -1349,9 +1349,9 @@ async function fetchAvatars(codes){
   codes.forEach(function(c){avPending[c]=1;});
   try{
     var look=codes.concat(codes.map(function(c){return '#'+c;}));
-    var r=await sb.from('identities').select('code,avatar,avatar_color').in('code',look);
+    var r=await db.from('identities').select('public_id,avatar,avatar_color,avatar_url').in('public_id',look);
     codes.forEach(function(c){avCache[c]=null;delete avPending[c];});
-    (r.data||[]).forEach(function(row){avCache[String(row.code).replace('#','')]=row;});
+    (r.data||[]).forEach(function(row){avCache[String(row.public_id).replace('#','')]=row;});
   }catch(e){
     codes.forEach(function(c){avCache[c]=null;delete avPending[c];});
   }
@@ -1372,8 +1372,7 @@ function decorateAvatars(){
     var span=document.createElement('span');span.className='avWrap';
     span.appendChild(document.createTextNode(t.nodeValue.slice(0,m.index)));
     var holder=document.createElement('span');
-    holder.innerHTML=avFaceFor(row?row.avatar:null,row?row.avatar_color:null,28);
-    span.appendChild(holder.firstChild);
+holder.innerHTML=avFaceFor(row?(row.avatar_url||row.avatar):null,row?row.avatar_color:null,28);    span.appendChild(holder.firstChild);
     span.appendChild(document.createTextNode(t.nodeValue.slice(m.index)));
     t.parentNode.replaceChild(span,t);
   });
