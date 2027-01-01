@@ -1413,8 +1413,13 @@ function openAvatarPicker(){
 function closeAvatarPicker(){var m=document.getElementById('avModal');if(m)m.remove();}
 async function saveMyAvatar(){
   var pid=avPid();
-  var res=await db.from('identities').update({avatar:myAv.avatar,avatar_color:myAv.color,avatar_url:myAv.url}).eq('public_id',pid);
+  var vals={avatar:myAv.avatar,avatar_color:myAv.color,avatar_url:myAv.url};
+  var res=await db.from('identities').update(vals).eq('public_id',pid).select();
+  if(!res.error&&(!res.data||!res.data.length)){
+    res=await db.from('identities').update(vals).eq('public_id','#'+pid).select();
+  }
   if(res.error)alert(res.error.message);
+  else if(!res.data||!res.data.length)alert('Avatar not saved: no row for '+pid);
   renderMyAvatar();
   var p=document.getElementById('avPreview');if(p)p.innerHTML=avFace(84);
 }
