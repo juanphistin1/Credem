@@ -1338,9 +1338,10 @@ async function loadMyAvatar(){
 }
 function renderMyAvatar(){
   var d=document.getElementById('dashExtra'); if(!d)return;
-  var box=document.getElementById('myAvatarBox');
-  if(!box){box=document.createElement('div');box.id='myAvatarBox';box.style.textAlign='center';d.insertBefore(box,d.children[1]||null);}
-  box.innerHTML=avFace(84)+'<button onclick="openAvatarPicker()" style="width:auto;padding:8px 16px">Change avatar</button>';
+  var old=document.getElementById('myAvatarBox'); if(old)old.remove();
+  var h=d.querySelector('h3'); if(!h)return;
+  var html='<span onclick="openAvatarPicker()" title="Change avatar" style="cursor:pointer;display:inline-block;vertical-align:middle">'+avFace(44)+'</span> My Profile';
+  if(h.innerHTML!==html)h.innerHTML=html;
 }
 function openAvatarPicker(){
   closeAvatarPicker();
