@@ -1357,7 +1357,8 @@ function decorateAvatars(){
   var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   var nodes=[],n;
   while(n=walker.nextNode()){
-    if(/#\d{2,}/.test(n.nodeValue)&&n.parentElement&&!n.parentElement.closest('.avWrap,button,script,style,textarea,input,select,option'))nodes.push(n);
+    var btn=n.parentElement?n.parentElement.closest('button'):null;
+    if(/#\d{2,}/.test(n.nodeValue)&&n.parentElement&&!n.parentElement.closest('.avWrap,script,style,textarea,input,select,option')&&!(btn&&/Remove/.test(btn.textContent)))nodes.push(n);
   }
   var codes=[];
   nodes.forEach(function(t){var m=t.nodeValue.match(/#(\d{2,})/);if(m&&codes.indexOf(m[1])<0)codes.push(m[1]);});
