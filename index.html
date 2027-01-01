@@ -1405,8 +1405,7 @@ function openAvatarPicker(){
   AV_EMOJIS.forEach(function(e){h+='<button onclick="pickAvEmoji(\''+e+'\')" style="width:46px;height:46px;font-size:24px;padding:0">'+e+'</button>';});
   h+='<button onclick="pickAvEmoji(\'ID\')" style="width:46px;height:46px;font-size:14px;padding:0">#ID</button></div>';
   h+='<p><b>Premium</b></p><div style="display:flex;gap:6px;flex-wrap:wrap">';
-  AV_PREMIUM.forEach(function(p){h+='<button onclick="alert(\'Premium unlock coming next: '+p[1]+' coins\')" style="width:58px;height:52px;font-size:20px;padding:0">'+p[0]+'<br><span style="font-size:10px">🔒 '+p[1]+'</span></button>';});
-  h+='</div><button onclick="alert(\'Photo unlock coming next: 1000 coins\')" style="margin-top:12px">🖼️ Upload photo 🔒 1000 coins</button>';
+  AV_PREMIUM.forEach(function(p){var un=JSON.parse(localStorage.credemAvUnlocked||'[]').includes(p[0]);h+='<button onclick="unlockAv(\''+p[0]+'\','+p[1]+')" style="width:58px;height:52px;font-size:20px;padding:0">'+p[0]+'<br><span style="font-size:10px">'+(un?'✅':'🔒 '+p[1])+'</span></button>';});  h+='</div><button onclick="alert(\'Photo unlock coming next: 1000 coins\')" style="margin-top:12px">🖼️ Upload photo 🔒 1000 coins</button>';
   h+='<button onclick="closeAvatarPicker()" style="margin-top:8px;background:#374151">Close</button></div>';
   m.innerHTML=h;document.body.appendChild(m);
 }
@@ -1424,6 +1423,7 @@ async function saveMyAvatar(){
   var p=document.getElementById('avPreview');if(p)p.innerHTML=avFace(84);
 }
 function pickAvEmoji(e){myAv.avatar=e;myAv.url=null;saveMyAvatar();}
+function unlockAv(e,p){var u=JSON.parse(localStorage.credemAvUnlocked||'[]');if(u.includes(e)){pickAvEmoji(e);return;}var c=+(localStorage.credemCoins||0);if(c<p){alert('Need '+p+' coins. You have '+c);return;}if(!confirm('Unlock '+e+' for '+p+' coins?'))return;u.push(e);localStorage.credemAvUnlocked=JSON.stringify(u);pay(-p,e+' unlocked!');pickAvEmoji(e);}
 function pickAvColor(c){myAv.color=c;saveMyAvatar();}
 setInterval(function(){loadMyAvatar();renderMyAvatar();},1000);
     </script><script>
