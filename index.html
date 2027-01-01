@@ -1423,8 +1423,7 @@ async function saveMyAvatar(){
   var p=document.getElementById('avPreview');if(p)p.innerHTML=avFace(84);
 }
 function pickAvEmoji(e){myAv.avatar=e;myAv.url=null;saveMyAvatar();}
-function unlockAv(e,p){var u=JSON.parse(localStorage.credemAvUnlocked||'[]');if(u.includes(e)){pickAvEmoji(e);return;}var c=+(localStorage.credemCoins||0);if(c<p){alert('Need '+p+' coins. You have '+c);return;}if(!confirm('Unlock '+e+' for '+p+' coins?'))return;u.push(e);localStorage.credemAvUnlocked=JSON.stringify(u);pay(-p,e+' unlocked!');pickAvEmoji(e);}
-function pickAvColor(c){myAv.color=c;saveMyAvatar();}
+async function unlockAv(e,p){var u=JSON.parse(localStorage.credemAvUnlocked||'[]');if(u.includes(e)){pickAvEmoji(e);return;}var c=+(localStorage.credemCoins||0);if(c<p){alert('Need '+p+' coins. You have '+c);return;}if(!confirm('Unlock '+e+' for '+p+' coins?'))return;var bal=c-p;localStorage.credemCoins=bal;localStorage.setItem('credemCoinsDirty','1');var d=document.getElementById('dashCoins');if(d)d.textContent=bal;u.push(e);localStorage.credemAvUnlocked=JSON.stringify(u);try{var me=JSON.parse(localStorage.credemIdentity||'null');var pid=String(me.id).replace(/\D/g,'');var r=await db.from('identities').update({coins:bal}).eq('public_id',pid).select();if(!r.error&&(!r.data||!r.data.length))r=await db.from('identities').update({coins:bal}).eq('public_id','#'+pid).select();if(!r.error&&r.data&&r.data.length)localStorage.removeItem('credemCoinsDirty');else alert('Coin sync failed: '+(r.error?r.error.message:'no row '+pid));}catch(x){alert('Coin sync failed: '+x.message);}alert(e+' unlocked! Balance: '+bal);pickAvEmoji(e);}function pickAvColor(c){myAv.color=c;saveMyAvatar();}
 setInterval(function(){loadMyAvatar();renderMyAvatar();},1000);
     </script><script>
    function gameDone(){
