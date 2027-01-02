@@ -1615,6 +1615,9 @@ document.addEventListener('click', function(e){
     box.style.display = '';
   }
 });
+</script><script>
+window.copyInvite=function(){let me=JSON.parse(localStorage.credemIdentity||'null');if(!me||!me.id)return alert('No ID yet');let link=location.origin+location.pathname+'?chat='+encodeURIComponent(me.id);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(()=>alert('Invite link copied: '+link)).catch(()=>prompt('Copy your invite link:',link))}else prompt('Copy your invite link:',link)};
+window.shareInviteWhatsApp=function(){let me=JSON.parse(localStorage.credemIdentity||'null');if(!me||!me.id)return alert('No ID yet');let link=location.origin+location.pathname+'?chat='+encodeURIComponent(me.id);let text=encodeURIComponent('Join me on Credem 🔐 Create account with my link and claim +50 coins: '+link);window.open('https://wa.me/?text='+text,'_blank')};
 </script>
 </body>
 </html>
