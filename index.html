@@ -1405,7 +1405,7 @@ function openAvatarPicker(){
   AV_EMOJIS.forEach(function(e){h+='<button onclick="pickAvEmoji(\''+e+'\')" style="width:46px;height:46px;font-size:24px;padding:0">'+e+'</button>';});
   h+='<button onclick="pickAvEmoji(\'ID\')" style="width:46px;height:46px;font-size:14px;padding:0">#ID</button></div>';
   h+='<p><b>Premium</b></p><div style="display:flex;gap:6px;flex-wrap:wrap">';
-  AV_PREMIUM.forEach(function(p){var un=JSON.parse(localStorage.credemAvUnlocked||'[]').includes(p[0]);h+='<button onclick="unlockAv(\''+p[0]+'\','+p[1]+')" style="width:58px;height:52px;font-size:20px;padding:0">'+p[0]+'<br><span style="font-size:10px">'+(un?'✅':'🔒 '+p[1])+'</span></button>';});  h+='</div><button onclick="alert(\'Photo unlock coming next: 1000 coins\')" style="margin-top:12px">🖼️ Upload photo 🔒 1000 coins</button>';
+  AV_PREMIUM.forEach(function(p){var un=JSON.parse(localStorage.credemAvUnlocked||'[]').includes(p[0]);h+='<button onclick="unlockAv(\''+p[0]+'\','+p[1]+')" style="width:58px;height:52px;font-size:20px;padding:0">'+p[0]+'<br><span style="font-size:10px">'+(un?'✅':'🔒 '+p[1])+'</span></button>';});  h+='</div><button onclick="uploadPhoto()" style="margin-top:12px">🖼️ Upload photo 🔒 1000 coins</button>'; 
   h+='<button onclick="closeAvatarPicker()" style="margin-top:8px;background:#374151">Close</button></div>';
   m.innerHTML=h;document.body.appendChild(m);
 }
@@ -1629,6 +1629,39 @@ if(q.data.length>claimed){let n=q.data.length-claimed;localStorage.referralClaim
 }catch(e){}}
 setTimeout(check,2500);setInterval(check,30000);
 })();
+</script><script>
+window.uploadPhoto=async function(){
+var u=JSON.parse(localStorage.credemAvUnlocked||'[]');
+if(!u.includes('PHOTO')){
+var c=+(localStorage.credemCoins||0);
+if(c<1000){alert('Need 1000 coins. You have '+c);return;}
+if(!confirm('Unlock photo upload for 1000 coins?'))return;
+var bal=c-1000;localStorage.credemCoins=bal;localStorage.setItem('credemCoinsDirty','1');
+var d=document.getElementById('dashCoins');if(d)d.textContent=bal;
+u.push('PHOTO');localStorage.credemAvUnlocked=JSON.stringify(u);
+try{var me=JSON.parse(localStorage.credemIdentity||'null');var pid=String(me.id).replace(/\D/g,'');
+var r=await db.from('identities').update({coins:bal}).eq('public_id',pid).select();
+if(!r.error&&(!r.data||!r.data.length))r=await db.from('identities').update({coins:bal}).eq('public_id','#'+pid).select();
+if(!r.error&&r.data&&r.data.length)localStorage.removeItem('credemCoinsDirty');
+else alert('Coin sync failed: '+(r.error?r.error.message:'no row '+pid));
+}catch(x){alert('Coin sync failed: '+x.message);}
+alert('Photo upload unlocked! Balance: '+bal);
+}
+var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+inp.onchange=function(){
+var file=inp.files[0];if(!file)return;
+var img=new Image();
+img.onload=function(){
+var s=Math.min(img.width,img.height);
+var cv=document.createElement('canvas');cv.width=128;cv.height=128;
+cv.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);
+myAv.url=cv.toDataURL('image/jpeg',0.8);myAv.avatar='';
+saveMyAvatar();URL.revokeObjectURL(img.src);
+};
+img.src=URL.createObjectURL(file);
+};
+inp.click();
+};
 </script>
 </body>
 </html>
